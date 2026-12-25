@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>범민 프렌즈</title>
+<meta name="description" content="범민문화재단 회원 혜택 · 협약 업체 안내">
+<meta name="theme-color" content="#0A1B2E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="범민 프렌즈">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --navy:#0A1B2E; --navy2:#12304F; --navy3:#1B4A78;
+  --blue:#0277BD; --teal:#00BBC7; --gold:#C2A56B; --gold2:#E3CFA2;
+  --paper:#F6F4EF; --card:#FFFFFF; --ink:#15202B; --sub:#5F6B76; --mute:#98A1A9; --line:#E7E3DB;
+  --ok:#1E9E6A; --warn:#C0492B;
+  --r:18px; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color:var(--ink);background:#E4E0D8;font-size:17px;line-height:1.5;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;word-break:keep-all}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;background:var(--paper);position:relative;overflow-x:hidden;box-shadow:0 0 60px rgba(10,27,46,.12)}
+.hide{display:none!important}
+.eyebrow{font-size:11.5px;letter-spacing:.24em;font-weight:600;text-transform:uppercase}
+.num{font-variant-numeric:tabular-nums}
+
+/* ── 시작·로그인 ── */
+.dark{background:var(--navy);color:#fff;min-height:100dvh;position:relative;overflow:hidden}
+.dark::before{content:"";position:absolute;width:560px;height:560px;border-radius:50%;border:1px solid rgba(194,165,107,.28);right:-300px;top:-190px}
+.dark::after{content:"";position:absolute;width:760px;height:760px;border-radius:50%;border:1px solid rgba(255,255,255,.06);right:-420px;top:-300px}
+.boot{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px}
+.spin{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.2);border-top-color:var(--gold);animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.login{padding:calc(var(--safe-t) + 72px) 28px 40px;display:flex;flex-direction:column}
+.brand{position:relative;z-index:1}
+.brand .eyebrow{color:var(--gold)}
+.brand h1{font-size:38px;line-height:1.18;margin:14px 0 10px;font-weight:700;letter-spacing:-.03em}
+.brand p{margin:0;color:rgba(255,255,255,.66);font-size:16px}
+.form{position:relative;z-index:1;margin-top:44px}
+.fld{display:block;margin-bottom:16px}
+.fld span{display:block;font-size:14px;color:rgba(255,255,255,.62);margin-bottom:8px}
+.fld input{width:100%;height:56px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);padding:0 18px;font-size:18px;color:#fff;outline:0;transition:border-color .15s,background .15s}
+.fld input::placeholder{color:rgba(255,255,255,.3)}
+.fld input:focus{border-color:var(--gold);background:rgba(255,255,255,.1)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:56px;border-radius:14px;font-size:18px;font-weight:600;transition:transform .08s,opacity .15s}
+.btn:active{transform:scale(.985)}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.btn.gold{background:linear-gradient(180deg,#D4BA84,#B99A5C);color:#1A1407}
+.btn.navy{background:var(--navy);color:#fff}
+.btn.line{border:1px solid var(--line);background:#fff;color:var(--ink)}
+.btn.ghost{color:var(--sub);height:48px;font-size:16px;font-weight:500}
+.err{min-height:24px;margin:2px 2px 12px;font-size:15px;color:#FFB4A2}
+.light .err{color:var(--warn)}
+.hint{position:relative;z-index:1;margin-top:26px;padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:15px;color:rgba(255,255,255,.72);line-height:1.6}
+.hint b{color:#fff;font-weight:600}
+.hint.demo{border-color:rgba(194,165,107,.5);color:var(--gold2)}
+.foot{position:relative;z-index:1;margin-top:auto;padding-top:34px;font-size:12.5px;color:rgba(255,255,255,.36);letter-spacing:.14em}
+.kakao{position:relative;z-index:2;margin:0 0 26px;padding:16px 18px;border-radius:14px;background:#FEE500;color:#191600;font-size:15px;line-height:1.5}
+.kakao button{margin-top:10px;height:44px;padding:0 16px;border-radius:10px;background:#191600;color:#FEE500;font-weight:600;font-size:15px}
+
+/* ── 본 화면 ── */
+.top{background:var(--navy);color:#fff;padding:calc(var(--safe-t) + 22px) 22px 64px;position:relative;overflow:hidden}
+.top::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;border:1px solid rgba(194,165,107,.3);right:-230px;top:-170px}
+.top .eyebrow{color:var(--gold);position:relative}
+.top h2{margin:12px 0 4px;font-size:25px;font-weight:700;letter-spacing:-.03em;position:relative}
+.top p{margin:0;color:rgba(255,255,255,.62);font-size:15.5px;position:relative}
+.body{margin-top:-40px;position:relative;padding:0 16px calc(var(--safe-b) + 108px)}
+
+/* 회원증 카드 */
+.mcard{position:relative;aspect-ratio:1.586;border-radius:20px;overflow:hidden;color:#fff;padding:7% 7.5%;display:flex;flex-direction:column;justify-content:space-between;text-align:left;width:100%;
+  background:radial-gradient(130% 150% at 0% 0%,#1F5488 0%,#12304F 42%,#0A1B2E 100%);box-shadow:0 22px 44px -20px rgba(10,27,46,.75),inset 0 0 0 1px rgba(255,255,255,.08)}
+.mcard::before{content:"";position:absolute;width:86%;aspect-ratio:1;border-radius:50%;border:1px solid rgba(194,165,107,.55);right:-36%;top:-48%}
+.mcard::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.13) 50%,transparent 62%);transform:translateX(-120%);animation:sheen 4.2s ease-in-out infinite}
+@keyframes sheen{0%,35%{transform:translateX(-120%)}75%,100%{transform:translateX(120%)}}
+.mcard>*{position:relative;z-index:1}
+.mc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mc-top .eyebrow{color:var(--gold2);font-size:11px}
+.mc-top small{font-size:12.5px;color:rgba(255,255,255,.62);letter-spacing:.02em}
+.mc-name{font-size:clamp(22px,7vw,30px);font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.mc-bot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.mc-since{font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,.55);margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:99px;font-size:13px;font-weight:600;background:rgba(255,255,255,.1);color:#fff;white-space:nowrap}
+.chip i{width:7px;height:7px;border-radius:50%;background:#38D39F;box-shadow:0 0 0 0 rgba(56,211,159,.6);animation:pulse 1.8s infinite}
+.chip.off i{background:#FF8A70;animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(56,211,159,0)}100%{box-shadow:0 0 0 0 rgba(56,211,159,0)}}
+
+/* 찾기 */
+.sec{margin:30px 4px 14px;display:flex;align-items:baseline;justify-content:space-between}
+.sec h3{margin:0;font-size:21px;font-weight:700;letter-spacing:-.03em}
+.sec span{font-size:14.5px;color:var(--sub)}
+.search{position:relative;margin-bottom:12px}
+.search input{width:100%;height:52px;border-radius:14px;border:1px solid var(--line);background:#fff;padding:0 16px 0 46px;font-size:17px;outline:0}
+.search input:focus{border-color:var(--navy3)}
+.search svg{position:absolute;left:16px;top:16px;color:var(--mute)}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 6px;margin:0 -16px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:none;height:42px;padding:0 17px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:16px;font-weight:500;color:var(--sub);transition:all .15s}
+.cat.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+.regs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 18px}
+.sel{position:relative}
+.sel label{position:absolute;left:15px;top:8px;font-size:11.5px;color:var(--mute);pointer-events:none}
+.sel select{width:100%;height:56px;border-radius:14px;border:1px solid var(--line);background:#fff;padding:20px 34px 0 15px;font-size:16.5px;font-weight:500;appearance:none;-webkit-appearance:none;outline:0}
+.sel select:disabled{color:var(--mute);background:#FBFAF7}
+.sel::after{content:"";position:absolute;right:16px;top:24px;width:8px;height:8px;border-right:1.6px solid var(--sub);border-bottom:1.6px solid var(--sub);transform:rotate(45deg);pointer-events:none}
+
+/* 업체 목록 */
+.plist{display:flex;flex-direction:column;gap:12px}
+.pc{display:flex;gap:14px;align-items:stretch;width:100%;text-align:left;background:var(--card);border-radius:var(--r);padding:12px;border:1px solid var(--line);transition:transform .08s}
+.pc:active{transform:scale(.99)}
+.ph{flex:none;width:92px;height:92px;border-radius:13px;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.92);font-size:30px;font-weight:700}
+.c0{background-image:linear-gradient(135deg,#12304F,#1F5488)}
+.c1{background-image:linear-gradient(135deg,#6B4A2B,#B08A5A)}
+.c2{background-image:linear-gradient(135deg,#0B5C66,#00A3AE)}
+.c3{background-image:linear-gradient(135deg,#3B3F52,#6E748D)}
+.pi{min-width:0;flex:1;display:flex;flex-direction:column;justify-content:center;gap:3px;padding-right:4px}
+.pi .m{font-size:13.5px;color:var(--mute);font-weight:500}
+.pi .n{font-size:18px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pi .b{font-size:15px;color:var(--blue);font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
+.empty{text-align:center;padding:54px 20px;color:var(--sub);font-size:16px}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+
+/* 아래 메뉴 */
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;display:grid;grid-template-columns:1fr 1fr 1fr;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 10px calc(var(--safe-b) + 8px);z-index:20}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;height:58px;justify-content:center;font-size:13px;font-weight:500;color:var(--mute);border-radius:14px}
+.tab.on{color:var(--navy);font-weight:700}
+.tab.mid{background:var(--navy);color:#fff;font-weight:600;margin:0 6px}
+.tab.mid svg{color:var(--gold2)}
+
+/* 겹쳐 뜨는 화면 */
+.ov{position:fixed;inset:0;z-index:40;display:none;justify-content:center;background:rgba(10,27,46,.4)}
+.ov.on{display:flex}
+.sheet{width:100%;max-width:480px;background:var(--paper);overflow-y:auto;animation:up .26s cubic-bezier(.2,.8,.2,1);position:relative}
+@keyframes up{from{transform:translateY(28px);opacity:0}to{transform:none;opacity:1}}
+.back{position:absolute;left:14px;top:calc(var(--safe-t) + 14px);width:44px;height:44px;border-radius:50%;background:rgba(10,27,46,.5);color:#fff;display:flex;align-items:center;justify-content:center;z-index:3;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.hero{height:280px;background-size:cover;background-position:center;position:relative;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.9);font-size:72px;font-weight:700}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,27,46,.25),transparent 40%,rgba(10,27,46,.35))}
+.dbody{padding:24px 20px calc(var(--safe-b) + 120px)}
+.dbody .m{font-size:14.5px;color:var(--sub);font-weight:500}
+.dbody h2{margin:6px 0 20px;font-size:28px;line-height:1.25;letter-spacing:-.03em}
+.benefit{border-radius:var(--r);background:var(--navy);color:#fff;padding:20px 22px;position:relative;overflow:hidden}
+.benefit::before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;border:1px solid rgba(194,165,107,.4);right:-110px;top:-120px}
+.benefit .eyebrow{color:var(--gold2)}
+.benefit p{margin:8px 0 0;font-size:20px;font-weight:600;line-height:1.4;position:relative}
+.info{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:4px 20px}
+.row{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);font-size:16.5px}
+.row:last-child{border-bottom:0}
+.row dt{flex:none;width:70px;color:var(--mute);font-size:15px;padding-top:1px}
+.row dd{margin:0;flex:1;min-width:0;white-space:pre-line}
+.acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.act{height:52px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:15.5px;font-weight:600;display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
+.cta{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;padding:14px 20px calc(var(--safe-b) + 16px);background:linear-gradient(180deg,rgba(246,244,239,0),var(--paper) 34%);z-index:4}
+.cta .btn{box-shadow:0 14px 28px -14px rgba(10,27,46,.6)}
+
+/* 회원증 크게 보기 */
+.cv{width:100%;max-width:480px;background:var(--navy);color:#fff;padding:calc(var(--safe-t) + 78px) 24px calc(var(--safe-b) + 34px);display:flex;flex-direction:column;position:relative;overflow-y:auto;animation:up .26s cubic-bezier(.2,.8,.2,1)}
+.cv .back{background:rgba(255,255,255,.1)}
+.cv .mcard{box-shadow:0 30px 60px -20px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.1)}
+.live{margin:26px 0 0;text-align:center}
+.live .t{font-size:34px;font-weight:600;letter-spacing:.02em}
+.live .d{margin-top:2px;font-size:15px;color:rgba(255,255,255,.55)}
+.where{margin-top:24px;padding:20px 22px;border-radius:var(--r);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.where .eyebrow{color:var(--gold2)}
+.where b{display:block;margin:8px 0 4px;font-size:21px;font-weight:700;letter-spacing:-.02em}
+.where p{margin:0;font-size:17px;color:rgba(255,255,255,.82);line-height:1.45}
+.say{margin-top:auto;padding-top:26px;text-align:center;font-size:15.5px;color:rgba(255,255,255,.55)}
+.stop{margin-top:10px;padding:26px 22px;border-radius:var(--r);background:rgba(255,138,112,.1);border:1px solid rgba(255,138,112,.4);text-align:center}
+.stop b{display:block;font-size:21px;margin-bottom:8px}
+.stop p{margin:0;color:rgba(255,255,255,.75);font-size:16px}
+
+/* 내 정보 */
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:4px 20px;margin-bottom:14px}
+.menu{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:58px;text-align:left;font-size:17px;border-bottom:1px solid var(--line)}
+.menu:last-child{border-bottom:0}
+.menu small{color:var(--mute);font-size:15px}
+.menu.red{color:var(--warn)}
+.acc{padding:14px 0 18px;border-bottom:1px solid var(--line)}
+.acc:last-child{border-bottom:0}
+.acc summary{list-style:none;display:flex;align-items:center;gap:8px;font-size:16.5px;font-weight:600;cursor:pointer}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary em{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--blue);border-radius:99px;padding:2px 9px}
+.acc summary small{margin-left:auto;color:var(--mute);font-weight:400;font-size:14px}
+.acc ul{margin:10px 0 0;padding-left:20px;color:var(--sub);font-size:15.5px}
+.guide{font-size:15.5px;color:var(--sub);line-height:1.65;padding:14px 0}
+.guide b{color:var(--ink)}
+.psheet{padding:calc(var(--safe-t) + 78px) 22px 40px;min-height:100%}
+.psheet h2{margin:0 0 6px;font-size:26px;letter-spacing:-.03em}
+.psheet p.lead{margin:0 0 26px;color:var(--sub)}
+.light .fld span{color:var(--sub)}
+.light .fld input{background:#fff;border-color:var(--line);color:var(--ink)}
+.light .fld input::placeholder{color:#B5BCC3}
+.light .fld input:focus{border-color:var(--navy3);background:#fff}
+
+.upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--safe-t) + 10px);z-index:60;width:calc(100% - 24px);max-width:456px;background:var(--navy);color:#fff;border:1px solid rgba(194,165,107,.5);border-radius:14px;padding:12px 14px 12px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15.5px;box-shadow:0 14px 30px -12px rgba(0,0,0,.5)}
+.upd button{height:38px;padding:0 14px;border-radius:10px;background:var(--gold);color:#1A1407;font-weight:700;font-size:15px}
+.demo-tag{position:fixed;right:10px;top:calc(var(--safe-t) + 10px);z-index:70;font-size:12px;font-weight:700;background:var(--gold);color:#1A1407;border-radius:99px;padding:4px 10px;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 100px);transform:translateX(-50%);z-index:80;background:rgba(21,32,43,.94);color:#fff;border-radius:12px;padding:12px 18px;font-size:15.5px;max-width:86%;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- 시작 -->
+  <section class="dark boot" id="boot"><div class="spin"></div></section>
+
+  <!-- 로그인 -->
+  <section class="dark login hide" id="login">
+    <div class="kakao hide" id="kakao">카카오톡 안에서는 앱 설치가 되지 않습니다. 다른 브라우저(크롬·사파리)에서 열어 주세요.<br><button id="kakaoBtn">다른 브라우저로 열기</button></div>
+    <div class="brand">
+      <div class="eyebrow">Beommin Friends</div>
+      <h1>범민 프렌즈</h1>
+      <p>범민문화재단 회원을 위한 혜택 안내</p>
+    </div>
+    <form class="form" id="loginForm" autocomplete="on">
+      <label class="fld"><span>휴대폰 번호</span><input id="lgPhone" type="tel" inputmode="numeric" autocomplete="username" placeholder="010-0000-0000" maxlength="13"></label>
+      <label class="fld"><span>비밀번호</span><input id="lgPw" type="password" autocomplete="current-password" placeholder="비밀번호"></label>
+      <div class="err" id="lgErr"></div>
+      <button class="btn gold" id="lgBtn" type="submit">로그인</button>
+    </form>
+    <div class="hint" id="lgHint"><b>처음 오셨나요?</b><br>처음 비밀번호는 <b>주민번호 앞 6자리</b>(생년월일)입니다.<br>로그인한 뒤 나만의 비밀번호로 바꾸게 됩니다.</div>
+    <div class="foot">BEOMMIN CULTURE FOUNDATION</div>
+  </section>
+
+  <!-- 처음 비밀번호 바꾸기 -->
+  <section class="dark login hide" id="pwset">
+    <div class="brand">
+      <div class="eyebrow">Welcome</div>
+      <h1 id="pwHello">반갑습니다</h1>
+      <p>안전하게 쓰실 수 있도록, 나만 아는 비밀번호로 바꿔 주세요.</p>
+    </div>
+    <form class="form" id="pwForm">
+      <label class="fld"><span>새 비밀번호 (6자 이상)</span><input id="pw1" type="password" autocomplete="new-password" placeholder="새 비밀번호"></label>
+      <label class="fld"><span>새 비밀번호 한 번 더</span><input id="pw2" type="password" autocomplete="new-password" placeholder="한 번 더 입력"></label>
+      <div class="err" id="pwErr"></div>
+      <button class="btn gold" id="pwBtn" type="submit">비밀번호 바꾸고 시작하기</button>
+    </form>
+    <div class="hint">비밀번호를 잊으셨을 때는 재단 사무실에 말씀해 주세요. 처음 상태로 되돌려 드립니다.</div>
+  </section>
+
+  <!-- 본 화면 -->
+  <section class="hide" id="main">
+    <div id="vHome">
+      <header class="top">
+        <div class="eyebrow">Beommin Friends</div>
+        <h2 id="hello"></h2>
+        <p>회원증을 보여 주시면 협약 업체에서 혜택을 받습니다.</p>
+      </header>
+      <div class="body">
+        <button class="mcard" id="miniCard" aria-label="회원증 크게 보기"></button>
+        <div class="sec"><h3>협약 업체</h3><span id="pCount"></span></div>
+        <div class="search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="업체 이름, 혜택으로 찾기" enterkeyhint="search">
+        </div>
+        <div class="cats" id="cats"></div>
+        <div class="regs">
+          <div class="sel"><label for="city">지역</label><select id="city"></select></div>
+          <div class="sel"><label for="dong">동 · 읍 · 면</label><select id="dong"></select></div>
+        </div>
+        <div class="plist" id="plist"></div>
+      </div>
+    </div>
+
+    <div id="vMe" class="hide">
+      <header class="top">
+        <div class="eyebrow">My Page</div>
+        <h2>내 정보</h2>
+        <p id="meSub"></p>
+      </header>
+      <div class="body">
+        <div class="panel" id="meInfo"></div>
+        <div class="panel">
+          <button class="menu" id="mPw">비밀번호 바꾸기 <small>›</small></button>
+          <button class="menu hide" id="mInstall">앱 설치하기 <small>›</small></button>
+          <button class="menu red" id="mOut">로그아웃</button>
+        </div>
+        <div class="panel hide" id="iosGuide"><div class="guide"><b>아이폰 홈 화면에 넣는 방법</b><br>① 사파리 아래쪽 <b>공유 버튼</b>(네모에 화살표)을 누릅니다.<br>② <b>「홈 화면에 추가」</b>를 누릅니다.<br>③ 오른쪽 위 <b>「추가」</b>를 누릅니다.</div></div>
+        <div class="sec"><h3>앱 정보</h3><span id="verNow"></span></div>
+        <div class="panel" id="logs"></div>
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab on" data-v="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l1.2-5h13.6L20 10"/><path d="M4 10a2.7 2.7 0 005.3 0 2.7 2.7 0 005.4 0A2.7 2.7 0 0020 10"/><path d="M5.5 12.5V20h13v-7.5"/></svg>협약 업체</button>
+      <button class="tab mid" id="tabCard"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>회원증</button>
+      <button class="tab" data-v="me"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.5 20c1.2-3.6 4-5.2 7.5-5.2s6.3 1.6 7.5 5.2"/></svg>내 정보</button>
+    </nav>
+  </section>
+
+  <!-- 업체 자세히 -->
+  <div class="ov" id="ovDetail"><div class="sheet" id="detail"></div></div>
+  <!-- 회원증 크게 -->
+  <div class="ov" id="ovCard"><div class="cv" id="cardView"></div></div>
+  <!-- 비밀번호 바꾸기 -->
+  <div class="ov" id="ovPw"><div class="sheet light">
+    <button class="back" data-back aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <form class="psheet" id="cpForm">
+      <h2>비밀번호 바꾸기</h2><p class="lead">지금 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다.</p>
+      <label class="fld"><span>지금 비밀번호</span><input id="cp0" type="password" autocomplete="current-password"></label>
+      <label class="fld"><span>새 비밀번호 (6자 이상)</span><input id="cp1" type="password" autocomplete="new-password"></label>
+      <label class="fld"><span>새 비밀번호 한 번 더</span><input id="cp2" type="password" autocomplete="new-password"></label>
+      <div class="err" id="cpErr"></div>
+      <button class="btn navy" id="cpBtn" type="submit">바꾸기</button>
+    </form>
+  </div></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script src="store.js"></script>
+<script>
+/* 범민 프렌즈 · 회원 화면  (버전·변경 이력은 store.js 맨 위 APP_VERSION / CHANGELOG) */
+const S = { me: null, partners: [], cat: '전체', city: '전체', dong: '전체', q: '', timer: null, installEv: null };
+const BACK_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+const UA = navigator.userAgent;
+const IS_KAKAO = /KAKAOTALK/i.test(UA);
+const IS_IOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+function show(id) { ['boot', 'login', 'pwset', 'main'].forEach(x => $('#' + x).classList.toggle('hide', x !== id)); window.scrollTo(0, 0); }
+function toast(msg) { $$('.toast').forEach(x => { x.style.display = 'none'; }); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+function busyBtn(b, on, label) { if (on) { b.dataset.l = b.textContent; b.textContent = label || '잠시만요…'; b.disabled = true; } else { b.textContent = b.dataset.l || b.textContent; b.disabled = false; } }
+const plainName = n => String(n || '').replace(/^\(예시\)\s*/, '');
+const catIdx = c => Math.max(0, BF.CATS.indexOf(c));
+const sinceText = d => d ? 'MEMBER SINCE ' + d.slice(0, 7).replace('-', '.') : 'MEMBER';
+
+/* ── 겹쳐 뜨는 화면 : 핸드폰 뒤로 가기 단추로도 닫히게 ── */
+const openOv = id => { $('#' + id).classList.add('on'); document.body.style.overflow = 'hidden'; history.pushState({ ov: id }, ''); };
+const closeTop = () => { const on = $$('.ov.on'); const el = on[on.length - 1]; if (!el) return; el.classList.remove('on'); if (el.id === 'ovCard') clearInterval(S.timer); if (!$('.ov.on')) document.body.style.overflow = ''; };
+addEventListener('popstate', closeTop);
+document.addEventListener('click', e => { if (e.target.closest('[data-back]')) history.back(); });
+
+/* ── 회원증 ── */
+function cardHTML(me) {
+  return `<div class="mc-top"><div class="eyebrow">Beommin Friends</div><small>${esc(BF.CFG.orgName || '범민문화재단')}</small></div>
+    <div class="mc-bot"><div><div class="mc-name">${esc(me.name)}</div><div class="mc-since">${sinceText(me.joinDate)}</div></div>
+    <span class="chip ${me.active ? '' : 'off'}"><i></i>${me.active ? '정회원' : '혜택 중지'}</span></div>`;
+}
+// 삭제됐거나 비밀번호가 초기화된 회원 : 서버가 '권한 없음'이라고 하면 바로 로그아웃시킨다
+async function kicked() {
+  clearInterval(S.timer); $$('.ov.on').forEach(o => o.classList.remove('on')); document.body.style.overflow = '';
+  await BF.logout('member').catch(() => { }); S.me = null; show('login');
+  $('#lgErr').textContent = '회원 정보가 바뀌었습니다. 다시 로그인해 주세요.';
+}
+const isDenied = e => !!e && e.code === 'permission-denied';
+async function showCard(partner) {
+  // 인터넷이 끊겼을 때만 마지막으로 확인한 상태로 보여 줌
+  try { S.me = await BF.refreshMe(); } catch (e) { if (isDenied(e)) return kicked(); }
+  const me = S.me, cv = $('#cardView');
+  const back = `<button class="back" data-back aria-label="닫기">${BACK_SVG}</button>`;
+  if (!me.active) {
+    cv.innerHTML = back + `<div class="mcard" style="filter:grayscale(.7) brightness(.8)">${cardHTML(me)}</div>
+      <div class="stop" style="margin-top:26px"><b>혜택이 잠시 중지되어 있습니다</b><p>자세한 내용은 재단 사무실로 문의해 주세요.${BF.CFG.contact ? '<br>' + esc(BF.CFG.contact) : ''}</p></div>`;
+  } else {
+    cv.innerHTML = back + `<div class="mcard">${cardHTML(me)}</div>
+      <div class="live"><div class="t num" id="clk"></div><div class="d num" id="clkD"></div></div>
+      ${partner ? `<div class="where"><div class="eyebrow">Benefit</div><b>${esc(partner.name)}</b><p>${esc(partner.benefit || '')}</p></div>` : ''}
+      <div class="say">직원에게 이 화면을 보여 주세요</div>`;
+    const tick = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); const c = $('#clk'); if (!c) return; c.textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); $('#clkD').textContent = d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' · 지금 이 순간 확인된 회원증'; };
+    clearInterval(S.timer); tick(); S.timer = setInterval(tick, 1000);
+    if (partner) BF.recordUsage(me, partner).catch(() => { });
+  }
+  openOv('ovCard'); renderMini();
+}
+
+/* ── 첫 화면 ── */
+function renderMini() { $('#miniCard').innerHTML = cardHTML(S.me); }
+function renderFilters() {
+  $('#cats').innerHTML = ['전체', ...BF.CATS].map(c => `<button class="cat ${S.cat === c ? 'on' : ''}" data-c="${c}">${c}</button>`).join('');
+  const cities = BF.CITIES.filter(c => S.partners.some(p => (p.city || '그 외') === c));
+  if (S.city !== '전체' && !cities.includes(S.city)) S.city = '전체';
+  $('#city').innerHTML = ['전체', ...cities].map(c => `<option ${S.city === c ? 'selected' : ''}>${c}</option>`).join('');
+  const dongs = S.city === '전체' ? [] : [...new Set(S.partners.filter(p => (p.city || '그 외') === S.city && p.dong).map(p => p.dong))].sort((a, b) => a.localeCompare(b, 'ko'));
+  if (!dongs.includes(S.dong)) S.dong = '전체';
+  $('#dong').innerHTML = ['전체', ...dongs].map(d => `<option ${S.dong === d ? 'selected' : ''}>${esc(d)}</option>`).join('');
+  $('#dong').disabled = S.city === '전체';
+}
+function thumbHTML(p, cls) {
+  return p.thumb ? `<div class="${cls}" style="background-image:url('${p.thumb}')"></div>` : `<div class="${cls} ph c${catIdx(p.category)}">${esc(plainName(p.name).slice(0, 1))}</div>`;
+}
+function renderList() {
+  const q = S.q.trim().toLowerCase();
+  const list = S.partners.filter(p =>
+    (S.cat === '전체' || p.category === S.cat) && (S.city === '전체' || (p.city || '그 외') === S.city) && (S.dong === '전체' || p.dong === S.dong) &&
+    (!q || [p.name, p.benefit, p.dong, p.address].join(' ').toLowerCase().includes(q))
+  ).sort((a, b) => plainName(a.name).localeCompare(plainName(b.name), 'ko'));
+  $('#pCount').textContent = list.length + '곳';
+  $('#plist').innerHTML = list.length ? list.map(p => `<button class="pc" data-id="${esc(p.id)}">${thumbHTML(p, 'ph')}
+      <div class="pi"><div class="m">${esc(p.category || '')}${p.dong ? ' · ' + esc(p.city && p.city !== '그 외' ? p.city + ' ' : '') + esc(p.dong) : (p.city ? ' · ' + esc(p.city) : '')}</div>
+      <div class="n">${esc(p.name)}</div><div class="b">${esc(p.benefit || '')}</div></div></button>`).join('')
+    : `<div class="empty"><b>${S.partners.length ? '조건에 맞는 업체가 없습니다' : '아직 등록된 협약 업체가 없습니다'}</b>${S.partners.length ? '다른 종류나 지역을 골라 보세요.' : '곧 안내해 드리겠습니다.'}</div>`;
+}
+async function loadPartners() {
+  try { S.partners = await BF.listPartners(false); } catch (e) { S.partners = []; toast(e.message); }
+  renderFilters(); renderList();
+}
+
+/* ── 업체 자세히 ── */
+function openDetail(id) {
+  const p = S.partners.find(x => x.id === id); if (!p) return;
+  const addr = encodeURIComponent(p.address || p.name), tel = BF.digits(p.phone);
+  $('#detail').innerHTML = `<button class="back" data-back aria-label="뒤로">${BACK_SVG}</button>
+    <div class="hero c${catIdx(p.category)}" id="hero" ${p.thumb ? `style="background-image:url('${p.thumb}')"` : ''}>${p.thumb ? '' : esc(plainName(p.name).slice(0, 1))}</div>
+    <div class="dbody">
+      <div class="m">${esc(p.category || '')}${p.city ? ' · ' + esc(p.city) : ''}${p.dong ? ' ' + esc(p.dong) : ''}</div>
+      <h2>${esc(p.name)}</h2>
+      <div class="benefit"><div class="eyebrow">Member Benefit</div><p>${esc(p.benefit || '혜택 내용 준비 중')}</p></div>
+      <dl class="info">
+        ${p.address ? `<div class="row"><dt>주소</dt><dd>${esc(p.address)}</dd></div>` : ''}
+        ${p.phone ? `<div class="row"><dt>전화</dt><dd class="num">${esc(p.phone)}</dd></div>` : ''}
+        ${p.hours ? `<div class="row"><dt>영업시간</dt><dd>${esc(p.hours)}</dd></div>` : ''}
+      </dl>
+      <div class="acts">
+        <a class="act" href="https://map.kakao.com/link/search/${addr}" target="_blank" rel="noopener">카카오맵</a>
+        <a class="act" href="https://map.naver.com/p/search/${addr}" target="_blank" rel="noopener">네이버 지도</a>
+        ${tel ? `<a class="act" href="tel:${tel}">전화 걸기</a>` : `<span class="act" style="color:var(--mute)">전화 없음</span>`}
+      </div>
+    </div>
+    <div class="cta"><button class="btn navy" id="useBtn">회원증 보여주기</button></div>`;
+  $('#useBtn').onclick = () => showCard(p);
+  $('#detail').scrollTop = 0; openOv('ovDetail');
+  BF.getPhoto(id).then(d => { const h = $('#hero'); if (d && h) { h.style.backgroundImage = `url('${d}')`; h.textContent = ''; } });
+}
+
+/* ── 내 정보 ── */
+function renderMe() {
+  const me = S.me;
+  $('#meSub').textContent = (BF.CFG.orgName || '범민문화재단') + ' 회원';
+  $('#meInfo').innerHTML = [['이름', me.name], ['휴대폰', BF.fmtPhone(me.phone)], ['가입일', me.joinDate ? me.joinDate.replace(/-/g, '.') : '-'], ['회원 상태', me.active ? '정회원' : '혜택 중지']]
+    .map(r => `<div class="menu" style="cursor:default"><span style="color:var(--mute);font-size:15px">${r[0]}</span><span class="num">${esc(r[1])}</span></div>`).join('');
+  $('#verNow').textContent = '버전 ' + APP_VERSION;
+  $('#logs').innerHTML = CHANGELOG.map((c, i) => `<details class="acc" ${i === 0 ? 'open' : ''}><summary>버전 ${c.v}${c.v === APP_VERSION ? '<em>사용 중</em>' : ''}<small>${c.d}</small></summary><ul>${c.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`).join('');
+  $('#mInstall').classList.toggle('hide', !S.installEv || STANDALONE);
+  $('#iosGuide').classList.toggle('hide', !(IS_IOS && !STANDALONE));
+}
+function switchView(v) {
+  $('#vHome').classList.toggle('hide', v !== 'home'); $('#vMe').classList.toggle('hide', v !== 'me');
+  $$('.tab[data-v]').forEach(t => t.classList.toggle('on', t.dataset.v === v));
+  if (v === 'me') renderMe(); window.scrollTo(0, 0);
+}
+
+/* ── 들어오기 ── */
+function enter(me) {
+  S.me = me;
+  if (me.mustChange) { $('#pwHello').textContent = me.name + ' 님, 반갑습니다'; $('#pw1').value = $('#pw2').value = ''; $('#pwErr').textContent = ''; show('pwset'); return; }
+  $('#hello').textContent = me.name + ' 님, 반갑습니다';
+  renderMini(); switchView('home'); show('main'); loadPartners();
+}
+function checkNewPw(a, b, me) {
+  if (a.length < 6) return '비밀번호는 6자 이상으로 정해 주세요.';
+  if (a !== b) return '두 번 입력한 비밀번호가 서로 다릅니다.';
+  if (me.birth6 && a === me.birth6) return '처음 비밀번호(주민번호 앞 6자리)와 다르게 정해 주세요.';
+  return '';
+}
+
+/* ── 이벤트 ── */
+$('#lgPhone').addEventListener('input', e => { e.target.value = BF.fmtPhone(e.target.value).slice(0, 13); });
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); const ph = BF.digits($('#lgPhone').value), pw = $('#lgPw').value, err = $('#lgErr'); err.textContent = '';
+  if (!BF.validPhone(ph)) { err.textContent = '휴대폰 번호를 정확히 입력해 주세요.'; return; }
+  if (!pw) { err.textContent = '비밀번호를 입력해 주세요.'; return; }
+  busyBtn($('#lgBtn'), true, '확인하는 중…');
+  try { const me = await BF.memberLogin(ph, pw); $('#lgPw').value = ''; enter(me); } catch (x) { err.textContent = BF.friendly(x).message; }
+  busyBtn($('#lgBtn'), false);
+});
+$('#pwForm').addEventListener('submit', async e => {
+  e.preventDefault(); const a = $('#pw1').value, b = $('#pw2').value, err = $('#pwErr');
+  err.textContent = checkNewPw(a, b, S.me); if (err.textContent) return;
+  busyBtn($('#pwBtn'), true);
+  try { await BF.changePassword(null, a); S.me.mustChange = false; enter(S.me); toast('비밀번호를 바꿨습니다'); } catch (x) { err.textContent = BF.friendly(x).message; }
+  busyBtn($('#pwBtn'), false);
+});
+$('#cpForm').addEventListener('submit', async e => {
+  e.preventDefault(); const c = $('#cp0').value, a = $('#cp1').value, b = $('#cp2').value, err = $('#cpErr');
+  err.textContent = !c ? '지금 비밀번호를 입력해 주세요.' : checkNewPw(a, b, S.me); if (err.textContent) return;
+  busyBtn($('#cpBtn'), true);
+  try { await BF.changePassword(c, a); history.back(); toast('비밀번호를 바꿨습니다'); } catch (x) { err.textContent = BF.friendly(x).message; }
+  busyBtn($('#cpBtn'), false);
+});
+$('#cats').addEventListener('click', e => { const b = e.target.closest('.cat'); if (!b) return; S.cat = b.dataset.c; renderFilters(); renderList(); });
+$('#city').addEventListener('change', e => { S.city = e.target.value; S.dong = '전체'; renderFilters(); renderList(); });
+$('#dong').addEventListener('change', e => { S.dong = e.target.value; renderList(); });
+$('#q').addEventListener('input', e => { S.q = e.target.value; renderList(); });
+$('#plist').addEventListener('click', e => { const b = e.target.closest('.pc'); if (b) openDetail(b.dataset.id); });
+$('#miniCard').addEventListener('click', () => showCard(null));
+$('#tabCard').addEventListener('click', () => showCard(null));
+$$('.tab[data-v]').forEach(t => t.addEventListener('click', () => switchView(t.dataset.v)));
+$('#mPw').addEventListener('click', () => { ['cp0', 'cp1', 'cp2'].forEach(i => $('#' + i).value = ''); $('#cpErr').textContent = ''; openOv('ovPw'); });
+$('#mOut').addEventListener('click', async () => { if (!confirm('로그아웃할까요?')) return; await BF.logout('member'); S.me = null; show('login'); });
+$('#mInstall').addEventListener('click', async () => { if (!S.installEv) return; S.installEv.prompt(); await S.installEv.userChoice.catch(() => { }); S.installEv = null; renderMe(); });
+// 앱으로 돌아올 때마다 회원 상태를 다시 확인 (혜택 중지·삭제·초기화가 바로 반영되게)
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible' || !S.me || $('#main').classList.contains('hide')) return;
+  try { S.me = await BF.refreshMe(); renderMini(); } catch (e) { if (isDenied(e)) kicked(); }
+});
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.installEv = e; if (S.me && !$('#vMe').classList.contains('hide')) renderMe(); });
+$('#kakaoBtn').addEventListener('click', () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); });
+
+/* ── 시작 ── */
+(async () => {
+  if (IS_KAKAO) $('#kakao').classList.remove('hide');
+  if (BF.DEMO) {
+    const t = document.createElement('div'); t.className = 'demo-tag'; t.textContent = '연습 모드'; document.body.appendChild(t);
+    const h = $('#lgHint'); h.classList.add('demo'); h.innerHTML = '<b>연습 모드</b> · 서버에 연결하지 않습니다.<br>연습용 회원 : <b>010-1111-2222</b> / 비밀번호 <b>800101</b>';
+  }
+  try { await BF.init('member'); } catch (e) { show('login'); $('#lgErr').textContent = '서버에 연결하지 못했습니다. 인터넷을 확인해 주세요.'; return; }
+  BF.onAuth('member', st => { if (st && st.member) enter(st.member); else show('login'); });
+  BF.watchVersion(v => {
+    if (BF.cmpVer(v, APP_VERSION) <= 0 || $('.upd')) return;
+    const u = document.createElement('div'); u.className = 'upd'; u.innerHTML = '<span>새 버전이 나왔습니다</span><button>새로 고침</button>';
+    u.querySelector('button').onclick = () => location.reload(); document.body.appendChild(u);
+  });
+})();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
+</script>
+</body>
+</html>

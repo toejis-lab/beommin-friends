@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>범민 프렌즈 · 관리</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A1B2E">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--navy:#0A1B2E;--navy2:#12304F;--navy3:#1B4A78;--blue:#0277BD;--teal:#00BBC7;--gold:#C2A56B;--gold2:#E3CFA2;
+  --paper:#F6F4EF;--card:#fff;--ink:#15202B;--sub:#5F6B76;--mute:#98A1A9;--line:#E7E3DB;--ok:#1E9E6A;--warn:#C0492B;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",sans-serif;color:var(--ink);background:var(--paper);font-size:15.5px;line-height:1.5;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;word-break:keep-all}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+.hide{display:none!important}
+.eyebrow{font-size:11.5px;letter-spacing:.24em;font-weight:600;text-transform:uppercase}
+.num{font-variant-numeric:tabular-nums}
+
+/* 로그인 */
+.gate{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.gate .l{background:var(--navy);color:#fff;padding:64px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.gate .l::before{content:"";position:absolute;width:640px;height:640px;border-radius:50%;border:1px solid rgba(194,165,107,.3);right:-280px;top:-220px}
+.gate .l .eyebrow{color:var(--gold)}
+.gate .l h1{font-size:46px;line-height:1.15;margin:18px 0 12px;letter-spacing:-.03em}
+.gate .l p{margin:0;color:rgba(255,255,255,.62);font-size:17px}
+.gate .l small{color:rgba(255,255,255,.34);letter-spacing:.16em;font-size:12px}
+.gate .r{display:flex;align-items:center;justify-content:center;padding:40px}
+.gate form{width:100%;max-width:380px}
+.gate h2{margin:0 0 6px;font-size:26px;letter-spacing:-.03em}
+.gate .lead{margin:0 0 28px;color:var(--sub)}
+@media(max-width:860px){.gate{grid-template-columns:1fr}.gate .l{padding:40px 28px;min-height:240px}.gate .l h1{font-size:34px}}
+
+.fld{display:block;margin-bottom:14px}
+.fld>span{display:block;font-size:13.5px;color:var(--sub);margin-bottom:6px;font-weight:500}
+.fld input,.fld select,.fld textarea{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:10px 13px;outline:0;transition:border-color .15s}
+.fld textarea{min-height:76px;resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--navy3)}
+.fld input:disabled{background:#FAF9F6;color:var(--mute)}
+.fld small{display:block;margin-top:5px;color:var(--mute);font-size:13px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{min-height:22px;color:var(--warn);font-size:14.5px;margin:2px 0 10px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 16px;border-radius:10px;font-weight:600;font-size:15px;white-space:nowrap;transition:opacity .15s,transform .08s}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.btn.navy{background:var(--navy);color:#fff}
+.btn.gold{background:linear-gradient(180deg,#D4BA84,#B99A5C);color:#1A1407}
+.btn.line{background:#fff;border:1px solid var(--line)}
+.btn.big{height:50px;width:100%;font-size:16.5px}
+.btn.sm{height:32px;padding:0 10px;font-size:13.5px;border-radius:8px;font-weight:500}
+.btn.red{color:var(--warn)}
+
+/* 뼈대 */
+.shell{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+.side{background:var(--navy);color:#fff;padding:30px 18px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.side .eyebrow{color:var(--gold);padding:0 12px}
+.side h1{font-size:21px;margin:8px 12px 30px;letter-spacing:-.02em}
+.nav{display:flex;align-items:center;gap:10px;width:100%;height:46px;padding:0 12px;border-radius:10px;color:rgba(255,255,255,.66);font-size:15.5px;font-weight:500;margin-bottom:4px;text-align:left}
+.nav:hover{background:rgba(255,255,255,.06)}
+.nav.on{background:rgba(255,255,255,.1);color:#fff;font-weight:600}
+.side .who{margin-top:auto;padding:14px 12px 0;border-top:1px solid rgba(255,255,255,.1);font-size:13.5px;color:rgba(255,255,255,.5);word-break:break-all}
+.side .who button{display:block;margin-top:8px;color:var(--gold2);font-size:14px}
+.main{padding:34px 38px 80px;min-width:0}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.head h2{margin:0;font-size:27px;letter-spacing:-.03em}
+.head p{margin:4px 0 0;color:var(--sub)}
+.head .acts{display:flex;gap:8px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.stat span{font-size:13.5px;color:var(--sub)}
+.stat b{display:block;font-size:28px;letter-spacing:-.02em;margin-top:2px}
+.bar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.bar input[type=search]{flex:1;min-width:220px;height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 14px;outline:0}
+.bar select{height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 12px}
+.note{background:#FFF8E8;border:1px solid #EBD9A8;border-radius:var(--r);padding:14px 16px;margin-bottom:14px;font-size:14.5px;color:#6A531A;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font-weight:600;color:var(--sub);font-size:13px;padding:12px 14px;background:#FBFAF7;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.wrap{white-space:normal;min-width:180px}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;border-radius:99px;padding:2px 9px;background:#EAF6F0;color:var(--ok)}
+.tag.off{background:#FBEDE8;color:var(--warn)}
+.tag.gray{background:#F0EEE9;color:var(--sub)}
+.tag.blue{background:#E6F2FA;color:var(--blue)}
+.ops{display:flex;gap:6px;justify-content:flex-end}
+.stick{position:sticky;right:0;background:#fff;box-shadow:-10px 0 12px -10px rgba(10,27,46,.14)}
+th.stick{background:#FBFAF7}
+.empty{padding:54px 20px;text-align:center;color:var(--sub)}
+.th{width:54px;height:54px;border-radius:9px;background:#EEE center/cover;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px;background-image:linear-gradient(135deg,#12304F,#1F5488)}
+
+/* 창 */
+.modal{position:fixed;inset:0;background:rgba(10,27,46,.45);z-index:50;display:none;align-items:flex-start;justify-content:center;padding:5vh 16px;overflow-y:auto}
+.modal.on{display:flex}
+.dlg{background:var(--paper);border-radius:18px;width:100%;max-width:560px;padding:26px 28px;box-shadow:0 30px 70px -20px rgba(10,27,46,.5)}
+.dlg.wide{max-width:860px}
+.dlg h3{margin:0 0 4px;font-size:22px;letter-spacing:-.02em}
+.dlg .lead{margin:0 0 20px;color:var(--sub);font-size:14.5px}
+.dlg .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.photo{display:flex;gap:14px;align-items:center}
+.photo .pv{width:120px;height:90px;border-radius:10px;background:#ECE9E2 center/cover;border:1px solid var(--line);flex:none}
+.prog{height:8px;border-radius:99px;background:#E9E5DC;overflow:hidden;margin:14px 0 8px}
+.prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.sum div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.sum span{font-size:13px;color:var(--sub)}
+.sum b{display:block;font-size:22px}
+.acc{padding:14px 18px;border-bottom:1px solid var(--line)}
+.acc:last-child{border-bottom:0}
+.acc summary{list-style:none;display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary em{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--blue);border-radius:99px;padding:2px 9px}
+.acc summary small{margin-left:auto;color:var(--mute);font-weight:400}
+.acc ul{margin:10px 0 0;padding-left:20px;color:var(--sub)}
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:90;background:rgba(21,32,43,.95);color:#fff;border-radius:12px;padding:12px 20px;font-size:15px;max-width:90%}
+.demo-tag{position:fixed;right:14px;top:12px;z-index:95;font-size:12px;font-weight:700;background:var(--gold);color:#1A1407;border-radius:99px;padding:4px 10px;pointer-events:none}
+@media(max-width:860px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:14px}.side h1{margin:4px 12px 4px}.side .eyebrow{display:none}.nav{width:auto;margin:0}.side .who{margin:0 0 0 auto;border:0;padding:0}.main{padding:22px 16px 70px}.g2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- 로그인 -->
+<section class="gate hide" id="gate">
+  <div class="l">
+    <div><div class="eyebrow">Beommin Friends · Admin</div><h1>범민 프렌즈<br>관리 화면</h1><p>회원과 협약 업체를 관리합니다.</p></div>
+    <small>BEOMMIN CULTURE FOUNDATION</small>
+  </div>
+  <div class="r">
+    <form id="gForm" autocomplete="on">
+      <h2>관리자 로그인</h2><p class="lead" id="gLead">재단 관리자 계정으로 들어와 주세요.</p>
+      <label class="fld"><span>이메일</span><input id="gEmail" type="email" autocomplete="username"></label>
+      <label class="fld"><span>비밀번호</span><input id="gPw" type="password" autocomplete="current-password"></label>
+      <div class="err" id="gErr"></div>
+      <button class="btn navy big" id="gBtn" type="submit">로그인</button>
+    </form>
+  </div>
+</section>
+
+<!-- 관리 화면 -->
+<div class="shell hide" id="shell">
+  <aside class="side">
+    <div class="eyebrow">Admin</div><h1>범민 프렌즈</h1>
+    <button class="nav on" data-t="members">회원</button>
+    <button class="nav" data-t="partners">협약 업체</button>
+    <button class="nav" data-t="about">앱 정보</button>
+    <div class="who"><span id="who"></span><button id="outBtn">로그아웃</button></div>
+  </aside>
+  <main class="main">
+    <!-- 회원 -->
+    <section id="tMembers">
+      <div class="head"><div><h2>회원</h2><p>회원을 등록하고, 혜택을 켜고 끕니다.</p></div>
+        <div class="acts"><button class="btn line" id="xlsBtn">엑셀 올리기</button><button class="btn navy" id="addM">회원 추가</button><input type="file" id="xlsFile" accept=".xlsx,.xls,.csv" class="hide"></div></div>
+      <div class="stats" id="mStats"></div>
+      <div class="note hide" id="pendNote"></div>
+      <div class="bar"><input type="search" id="mQ" placeholder="이름이나 휴대폰 번호로 찾기"><select id="mF"><option value="">전체</option><option value="off">혜택 중지</option><option value="noacc">로그인 준비 안 됨</option><option value="first">처음 비밀번호 그대로</option></select></div>
+      <div class="box"><div class="scroll"><table><thead><tr><th>이름</th><th>휴대폰</th><th>성별</th><th>생년월일</th><th>가입일</th><th>상태</th><th class="stick"></th></tr></thead><tbody id="mBody"></tbody></table></div></div>
+    </section>
+    <!-- 협약 업체 -->
+    <section id="tPartners" class="hide">
+      <div class="head"><div><h2>협약 업체</h2><p>회원에게 보이는 업체와 혜택 내용입니다.</p></div><div class="acts"><button class="btn navy" id="addP">업체 추가</button></div></div>
+      <div class="bar"><input type="search" id="pQ" placeholder="업체 이름, 지역으로 찾기"><select id="pF"><option value="">모든 종류</option></select></div>
+      <div class="box"><div class="scroll"><table><thead><tr><th></th><th>업체</th><th>종류</th><th>지역</th><th>혜택</th><th>보이기</th><th class="stick"></th></tr></thead><tbody id="pBody"></tbody></table></div></div>
+    </section>
+    <!-- 앱 정보 -->
+    <section id="tAbout" class="hide">
+      <div class="head"><div><h2>앱 정보</h2><p id="aboutSub"></p></div><div class="acts"><a class="btn line" href="index.html" target="_blank" id="openApp">회원 화면 열기</a><button class="btn line hide" id="resetDemo">연습 자료 처음으로</button></div></div>
+      <div class="box" id="logs"></div>
+    </section>
+  </main>
+</div>
+
+<!-- 회원 창 -->
+<div class="modal" id="mdM"><form class="dlg" id="mForm">
+  <h3 id="mTitle">회원 추가</h3><p class="lead" id="mLead"></p>
+  <div class="g2"><label class="fld"><span>이름</span><input id="fName" required></label>
+    <label class="fld"><span>휴대폰 번호</span><input id="fPhone" inputmode="numeric" placeholder="010-0000-0000" maxlength="13"><small id="fPhoneNote"></small></label></div>
+  <div class="g2"><label class="fld"><span>주민번호 앞 6자리 (처음 비밀번호)</span><input id="fBirth" inputmode="numeric" maxlength="6" placeholder="예: 790202"><small>비워 두면 이 회원은 아직 로그인할 수 없습니다.</small></label>
+    <label class="fld"><span>성별</span><select id="fGender"><option value="">선택 안 함</option><option>남</option><option>여</option></select></label></div>
+  <div class="g2"><label class="fld"><span>가입일</span><input id="fJoin" type="date"></label>
+    <label class="fld"><span>메모 (직원만 봄)</span><input id="fMemo"></label></div>
+  <div class="err" id="mErr"></div>
+  <div class="foot"><button type="button" class="btn line" data-close>취소</button><button class="btn navy" id="mSave" type="submit">저장</button></div>
+</form></div>
+
+<!-- 업체 창 -->
+<div class="modal" id="mdP"><form class="dlg" id="pForm">
+  <h3 id="pTitle">업체 추가</h3><p class="lead">저장하면 바로 회원 화면에 반영됩니다.</p>
+  <div class="g2"><label class="fld"><span>업체 이름</span><input id="pName" required></label>
+    <label class="fld"><span>종류</span><select id="pCat"></select></label></div>
+  <label class="fld"><span>주소</span><div style="display:flex;gap:8px"><input id="pAddr" placeholder="「주소 찾기」를 누르거나 직접 입력"><button type="button" class="btn line" id="pFind" style="height:46px">주소 찾기</button></div></label>
+  <div class="g2"><label class="fld"><span>지역</span><select id="pCity"></select></label>
+    <label class="fld"><span>동 · 읍 · 면</span><input id="pDong" placeholder="예: 학동, 돌산읍"></label></div>
+  <div class="g2"><label class="fld"><span>전화</span><input id="pPhone" placeholder="061-000-0000"></label>
+    <label class="fld"><span>영업시간</span><input id="pHours" placeholder="예: 매일 11:00 ~ 21:00"></label></div>
+  <label class="fld"><span>회원 혜택 (할인 내용)</span><textarea id="pBenefit" placeholder="예: 식사 금액 10% 할인"></textarea></label>
+  <label class="fld"><span>사진</span><div class="photo"><div class="pv" id="pPrev"></div><div><button type="button" class="btn line sm" id="pPick">사진 고르기</button> <button type="button" class="btn sm red hide" id="pDrop">사진 빼기</button><small style="display:block;margin-top:6px;color:var(--mute);font-size:13px">자동으로 줄여서 저장합니다.</small></div></div><input type="file" id="pFile" accept="image/*" class="hide"></label>
+  <label style="display:flex;align-items:center;gap:8px;margin:4px 0 2px"><input type="checkbox" id="pVis" style="width:18px;height:18px"> 회원 화면에 보이기</label>
+  <div class="err" id="pErr"></div>
+  <div class="foot"><button type="button" class="btn line" data-close>취소</button><button class="btn navy" id="pSave" type="submit">저장</button></div>
+</form></div>
+
+<!-- 엑셀 미리 보기 창 -->
+<div class="modal" id="mdX"><div class="dlg wide">
+  <h3>엑셀 명단 확인</h3><p class="lead" id="xLead"></p>
+  <div class="sum" id="xSum"></div>
+  <div id="xWarn"></div>
+  <div class="prog hide" id="xProg"><i></i></div><div id="xMsg" style="font-size:14.5px;color:var(--sub);min-height:22px"></div>
+  <div class="foot"><button type="button" class="btn line" data-close id="xClose">닫기</button><button class="btn navy" id="xGo">명단에 넣기</button></div>
+</div></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script src="store.js"></script>
+<script>
+/* 범민 프렌즈 · 관리 화면  (버전·변경 이력은 store.js 맨 위 APP_VERSION / CHANGELOG) */
+const A = { members: [], partners: [], editM: null, editP: null, photo: undefined, thumb: undefined, xRows: [], working: false };
+
+const toast = m => { $$('.toast').forEach(x => { x.style.display = 'none'; }); const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2800); };
+const openM = id => $('#' + id).classList.add('on');
+const closeM = () => $$('.modal.on').forEach(m => m.classList.remove('on'));
+document.addEventListener('click', e => { if (e.target.closest('[data-close]')) { if (A.working) return; closeM(); } });
+const birthOk = b => /^\d{6}$/.test(b || '');
+const plainName = n => String(n || '').replace(/^\(예시\)\s*/, '');
+
+/* ───────── 회원 ───────── */
+async function loadMembers() {
+  try { A.members = (await BF.listMembers()).sort((a, b) => a.name.localeCompare(b.name, 'ko')); } catch (e) { toast(e.message); A.members = []; }
+  renderMembers();
+}
+function renderMembers() {
+  const all = A.members, off = all.filter(m => !m.active).length, noacc = all.filter(m => !m.accountReady).length;
+  $('#mStats').innerHTML = [['전체 회원', all.length], ['혜택 받는 회원', all.length - off], ['혜택 중지', off], ['로그인 준비 안 됨', noacc]]
+    .map(s => `<div class="stat"><span>${s[0]}</span><b class="num">${s[1].toLocaleString()}</b></div>`).join('');
+  const can = all.filter(m => !m.accountReady && birthOk(m.birth6)).length;
+  const pn = $('#pendNote'); pn.classList.toggle('hide', !can);
+  if (can) pn.innerHTML = `<span>로그인 계정이 아직 없는 회원이 <b>${can}명</b> 있습니다. 계정을 만들어야 회원이 로그인할 수 있습니다.</span><button class="btn navy" id="pendBtn">계정 만들기</button>`;
+  const q = $('#mQ').value.trim().toLowerCase(), f = $('#mF').value, qd = BF.digits(q);
+  const list = all.filter(m => (!q || m.name.toLowerCase().includes(q) || (qd && m.phone.includes(qd))) &&
+    (!f || (f === 'off' && !m.active) || (f === 'noacc' && !m.accountReady) || (f === 'first' && m.accountReady && m.mustChange)));
+  $('#mBody').innerHTML = list.length ? list.map(m => `<tr>
+    <td><b>${esc(m.name)}</b>${m.memo ? `<div style="font-size:12.5px;color:var(--mute)">${esc(m.memo)}</div>` : ''}</td>
+    <td class="num">${BF.fmtPhone(m.phone)}</td><td>${esc(m.gender || '-')}</td>
+    <td class="num">${birthOk(m.birth6) ? m.birth6 : '<span class="tag off">없음</span>'}</td><td class="num">${esc(m.joinDate || '-')}</td>
+    <td><span class="tag ${m.active ? '' : 'off'}">${m.active ? '혜택 받는 중' : '혜택 중지'}</span> ${!m.accountReady ? '<span class="tag gray">준비 안 됨</span>' : m.mustChange ? '<span class="tag blue">처음 비밀번호</span>' : '<span class="tag">비밀번호 바꿈</span>'}</td>
+    <td class="stick"><div class="ops" data-ph="${m.phone}">
+      <button class="btn line sm" data-op="edit">수정</button>
+      <button class="btn line sm" data-op="act">${m.active ? '혜택 끄기' : '혜택 켜기'}</button>
+      <button class="btn line sm" data-op="reset">${m.accountReady ? '비밀번호 초기화' : '계정 만들기'}</button>
+      <button class="btn line sm red" data-op="del">삭제</button></div></td></tr>`).join('')
+    : `<tr><td colspan="7"><div class="empty">${all.length ? '조건에 맞는 회원이 없습니다.' : '아직 회원이 없습니다. 「회원 추가」나 「엑셀 올리기」로 시작하세요.'}</div></td></tr>`;
+}
+function openMember(m) {
+  A.editM = m || null;
+  $('#mTitle').textContent = m ? '회원 수정' : '회원 추가';
+  $('#mLead').textContent = m ? '고친 내용은 바로 저장됩니다.' : '저장하면 로그인 계정이 함께 만들어집니다.';
+  $('#fName').value = m ? m.name : ''; $('#fPhone').value = m ? BF.fmtPhone(m.phone) : ''; $('#fPhone').disabled = !!m;
+  $('#fPhoneNote').textContent = m ? '번호가 바뀐 회원은 삭제한 뒤 새로 등록해 주세요.' : '';
+  $('#fBirth').value = m ? m.birth6 : ''; $('#fGender').value = m ? m.gender : ''; $('#fJoin').value = m ? m.joinDate : BF.today(); $('#fMemo').value = m ? m.memo : '';
+  $('#mErr').textContent = ''; openM('mdM'); (m ? $('#fName') : $('#fName')).focus();
+}
+$('#fPhone').addEventListener('input', e => { e.target.value = BF.fmtPhone(e.target.value).slice(0, 13); });
+$('#fBirth').addEventListener('input', e => { e.target.value = BF.digits(e.target.value).slice(0, 6); });
+$('#mForm').addEventListener('submit', async e => {
+  e.preventDefault(); const err = $('#mErr'); err.textContent = '';
+  const d = { name: $('#fName').value.trim(), phone: BF.digits($('#fPhone').value), birth6: $('#fBirth').value.trim(), gender: $('#fGender').value, joinDate: $('#fJoin').value, memo: $('#fMemo').value.trim() };
+  if (!d.name) { err.textContent = '이름을 입력해 주세요.'; return; }
+  if (!A.editM && !BF.validPhone(d.phone)) { err.textContent = '휴대폰 번호를 정확히 입력해 주세요. (010으로 시작)'; return; }
+  if (d.birth6 && !birthOk(d.birth6)) { err.textContent = '주민번호 앞 6자리는 숫자 6개로 입력해 주세요.'; return; }
+  const b = $('#mSave'); b.disabled = true; A.working = true;
+  try {
+    if (A.editM) {
+      const was = A.editM; await BF.updateMember(was.phone, d);
+      A.working = false; closeM();
+      if (was.accountReady && was.birth6 !== d.birth6 && birthOk(d.birth6)) toast('저장했습니다. 바뀐 6자리로 로그인하게 하려면 「비밀번호 초기화」를 눌러 주세요.'); else toast('저장했습니다');
+    } else { await BF.addMember(d); A.working = false; closeM(); toast(birthOk(d.birth6) ? '회원을 등록하고 로그인 계정을 만들었습니다' : '회원을 등록했습니다 (6자리가 없어 아직 로그인 불가)'); }
+    await loadMembers();
+  } catch (x) { err.textContent = BF.friendly(x).message; loadMembers(); }
+  b.disabled = false; A.working = false;
+});
+$('#mBody').addEventListener('click', async e => {
+  const b = e.target.closest('[data-op]'); if (!b) return;
+  const m = A.members.find(x => x.phone === b.parentElement.dataset.ph); if (!m) return;
+  const op = b.dataset.op;
+  try {
+    if (op === 'edit') return openMember(m);
+    if (op === 'act') {
+      if (!confirm(m.active ? `${m.name} 님의 혜택을 끌까요?\n회원증이 나오지 않게 됩니다. (나중에 다시 켤 수 있습니다)` : `${m.name} 님의 혜택을 다시 켤까요?`)) return;
+      await BF.setActive(m.phone, !m.active); toast(m.active ? '혜택을 껐습니다' : '혜택을 켰습니다');
+    }
+    if (op === 'reset') {
+      if (!birthOk(m.birth6)) { toast('주민번호 앞 6자리가 없습니다. 「수정」에서 먼저 넣어 주세요.'); return; }
+      if (m.accountReady && !confirm(`${m.name} 님의 비밀번호를 처음 상태(주민번호 앞 6자리)로 되돌릴까요?\n회원은 다시 로그인해서 새 비밀번호를 정해야 합니다.`)) return;
+      b.disabled = true; await BF.makeAccount(m.phone); toast(m.accountReady ? '비밀번호를 처음 상태로 되돌렸습니다' : '로그인 계정을 만들었습니다');
+    }
+    if (op === 'del') {
+      if (!confirm(`${m.name} 님(${BF.fmtPhone(m.phone)})을 명단에서 삭제할까요?\n삭제하면 되돌릴 수 없습니다.`)) return;
+      await BF.deleteMember(m.phone); toast('삭제했습니다');
+    }
+    await loadMembers();
+  } catch (x) { toast(BF.friendly(x).message); loadMembers(); }
+});
+$('#mQ').addEventListener('input', renderMembers); $('#mF').addEventListener('change', renderMembers);
+$('#addM').addEventListener('click', () => openMember(null));
+
+// 계정 한꺼번에 만들기 (서버가 한 시간에 만들 수 있는 수를 제한하므로, 막히면 멈추고 나중에 이어서 함)
+async function makeAccounts(onStep) {
+  const list = A.members.filter(m => !m.accountReady && birthOk(m.birth6)); let done = 0;
+  for (const m of list) {
+    try { await BF.makeAccount(m.phone); done++; onStep(done, list.length); }
+    catch (x) { return { done, total: list.length, stopped: BF.friendly(x).message }; }
+  }
+  return { done, total: list.length };
+}
+$('#pendNote').addEventListener('click', async e => {
+  const b = e.target.closest('#pendBtn'); if (!b || A.working) return;
+  A.working = true; b.disabled = true;
+  const r = await makeAccounts((d, t) => { b.textContent = `만드는 중… ${d} / ${t}`; });
+  A.working = false; await loadMembers();
+  toast(r.stopped ? `${r.done}명 만들고 멈췄습니다. 잠시 뒤 다시 눌러 주세요. (${r.stopped})` : `${r.done}명의 로그인 계정을 만들었습니다`);
+});
+
+/* ───────── 엑셀 올리기 ───────── */
+function parseDate(v) {
+  const s = String(v == null ? '' : v).trim(); if (!s) return '';
+  const fix = (y, m, d) => { y = +y; if (y < 100) y += (y > (new Date().getFullYear() % 100) + 1 ? 1900 : 2000); m = +m; d = +d; if (!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return ''; return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'); };
+  let m = /^(\d{2,4})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/.exec(s); if (m) return fix(m[1], m[2], m[3]);
+  m = /^(\d{4})(\d{2})(\d{2})$/.exec(s); if (m) return fix(m[1], m[2], m[3]);
+  return '';
+}
+function parseRows(rows) {
+  const str = v => String(v == null ? '' : v).trim(), flat = v => str(v).replace(/\s/g, '');
+  let h = -1; for (let i = 0; i < Math.min(rows.length, 20); i++) if ((rows[i] || []).some(c => ['성명', '이름'].includes(flat(c)))) { h = i; break; }
+  if (h < 0) throw BF.fail('「성명」이라고 적힌 칸 제목 줄을 찾지 못했습니다. 엑셀 모양을 확인해 주세요.');
+  const head = rows[h].map(flat), col = names => head.findIndex(c => names.some(n => c.includes(n)));
+  const cName = col(['성명', '이름']), cGender = col(['성별']), cPhone = col(['연락처', '휴대폰', '핸드폰', '전화']), cJoin = col(['가입일']);
+  let cBirth = col(['생년월일', '주민']);
+  const body = rows.slice(h + 1);
+  if (cBirth < 0) {            // 제목이 비어 있으면 6자리 숫자가 가장 많은 칸을 생년월일로 본다
+    let best = 0; const w = Math.max(...body.slice(0, 200).map(r => (r || []).length), head.length);
+    for (let j = 0; j < w; j++) { if (head[j]) continue; const n = body.filter(r => /^\d{5,6}$/.test(flat((r || [])[j]))).length; if (n > best) { best = n; cBirth = j; } }
+  }
+  if (cPhone < 0) throw BF.fail('「연락처」 칸을 찾지 못했습니다.');
+  const have = new Set(A.members.map(m => m.phone)), seen = new Set(), out = [];
+  body.forEach((r, i) => {
+    r = r || []; const name = str(r[cName]); let phone = BF.digits(r[cPhone]);
+    if (!name && !phone) return;
+    if (/^1\d{9}$/.test(phone)) phone = '0' + phone;                 // 숫자로 저장돼 맨 앞 0이 빠진 번호
+    const braw = cBirth < 0 ? '' : flat(r[cBirth]); let birth6 = '', note = '';
+    if (/^\d{6}$/.test(braw)) birth6 = braw; else if (/^\d{5}$/.test(braw)) { birth6 = '0' + braw; note = '6자리 앞의 0을 채움'; } else note = braw ? '6자리가 아님 (' + braw.slice(0, 12) + ')' : '6자리 없음';
+    const row = { line: h + 2 + i, name, phone, gender: cGender < 0 ? '' : (str(r[cGender]).includes('여') ? '여' : str(r[cGender]).includes('남') ? '남' : ''), birth6, joinDate: cJoin < 0 ? '' : parseDate(r[cJoin]), note, st: 'new' };
+    if (!name || !BF.validPhone(phone)) { row.st = 'bad'; row.note = !name ? '이름 없음' : '휴대폰 번호 확인 (' + str(r[cPhone]).slice(0, 16) + ')'; }
+    else if (seen.has(phone)) { row.st = 'dup'; row.note = '파일 안에 같은 번호가 또 있음'; }
+    else if (have.has(phone)) row.st = 'have';
+    if (row.st !== 'bad') seen.add(phone);
+    out.push(row);
+  });
+  return out;
+}
+function showImport(rows, fileName) {
+  A.xRows = rows;
+  const cnt = s => rows.filter(r => r.st === s).length, news = rows.filter(r => r.st === 'new');
+  const nob = news.filter(r => !r.birth6).length;
+  $('#xLead').textContent = `${fileName} · 읽은 줄 ${rows.length}개. 아래 내용을 확인한 뒤 넣어 주세요. 이미 있는 회원은 건드리지 않습니다.`;
+  $('#xSum').innerHTML = [['새로 넣을 회원', news.length], ['이미 있는 회원', cnt('have')], ['파일 안 중복', cnt('dup')], ['넣을 수 없는 줄', cnt('bad')], ['6자리 확인 필요', nob]]
+    .map(s => `<div><span>${s[0]}</span><b class="num">${s[1]}</b></div>`).join('');
+  const prob = rows.filter(r => r.st === 'bad' || r.st === 'dup' || (r.st === 'new' && r.note));
+  $('#xWarn').innerHTML = prob.length ? `<div class="box" style="max-height:300px;overflow:auto"><table><thead><tr><th>엑셀 줄</th><th>이름</th><th>휴대폰</th><th>내용</th><th>처리</th></tr></thead><tbody>${prob.map(r => `<tr><td class="num">${r.line}</td><td>${esc(r.name || '-')}</td><td class="num">${esc(BF.fmtPhone(r.phone) || '-')}</td><td class="wrap">${esc(r.note)}</td><td>${r.st === 'new' ? (r.birth6 ? '<span class="tag">넣음</span>' : '<span class="tag blue">넣음 · 로그인 불가</span>') : '<span class="tag off">넣지 않음</span>'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="note" style="background:#EAF6F0;border-color:#BFE3D2;color:#17694A">확인이 필요한 줄이 없습니다.</div>';
+  $('#xProg').classList.add('hide'); $('#xMsg').textContent = nob ? `6자리가 없는 ${nob}명은 명단에는 들어가지만, 「수정」에서 6자리를 넣기 전까지 로그인할 수 없습니다.` : '';
+  const go = $('#xGo'); go.disabled = !news.length; go.textContent = news.length ? `${news.length}명 명단에 넣기` : '넣을 회원이 없습니다'; go.classList.remove('hide'); $('#xClose').textContent = '닫기';
+  openM('mdX');
+}
+$('#xlsBtn').addEventListener('click', () => $('#xlsFile').click());
+$('#xlsFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    if (!window.XLSX) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'; s.onload = ok; s.onerror = () => no(BF.fail('엑셀을 읽는 도구를 불러오지 못했습니다. 인터넷을 확인해 주세요.')); document.head.appendChild(s); });
+    const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' });
+    showImport(parseRows(rows), f.name);
+  } catch (x) { toast(BF.friendly(x).message); }
+});
+$('#xGo').addEventListener('click', async () => {
+  const news = A.xRows.filter(r => r.st === 'new'); if (!news.length || A.working) return;
+  if (!confirm(`${news.length}명을 회원 명단에 넣을까요?`)) return;
+  A.working = true; const go = $('#xGo'), msg = $('#xMsg'), bar = $('#xProg'); go.disabled = true; bar.classList.remove('hide'); const fill = bar.firstElementChild; fill.style.width = '4%';
+  try {
+    msg.textContent = '명단에 넣는 중…';
+    const n = await BF.importMembers(news); A.members = await BF.listMembers();
+    msg.textContent = `${n}명을 넣었습니다. 로그인 계정을 만드는 중…`;
+    const r = await makeAccounts((d, t) => { fill.style.width = Math.round(d / t * 100) + '%'; msg.textContent = `로그인 계정을 만드는 중… ${d} / ${t}`; });
+    fill.style.width = '100%';
+    msg.textContent = r.stopped ? `${n}명을 넣었고, 계정은 ${r.done}명까지 만들고 멈췄습니다. 나머지는 회원 화면 위의 「계정 만들기」 단추로 이어서 만들 수 있습니다. (${r.stopped})` : `끝났습니다. ${n}명을 넣고 로그인 계정 ${r.done}개를 만들었습니다.`;
+  } catch (x) { msg.textContent = BF.friendly(x).message; }
+  A.working = false; go.classList.add('hide'); $('#xClose').textContent = '확인'; loadMembers();
+});
+
+/* ───────── 협약 업체 ───────── */
+async function loadPartners() {
+  try { A.partners = (await BF.listPartners(true)).sort((a, b) => plainName(a.name).localeCompare(plainName(b.name), 'ko')); } catch (e) { toast(e.message); A.partners = []; }
+  renderPartners();
+}
+function renderPartners() {
+  const q = $('#pQ').value.trim().toLowerCase(), f = $('#pF').value;
+  const list = A.partners.filter(p => (!f || p.category === f) && (!q || [p.name, p.city, p.dong, p.address, p.benefit].join(' ').toLowerCase().includes(q)));
+  $('#pBody').innerHTML = list.length ? list.map(p => `<tr>
+    <td><div class="th" ${p.thumb ? `style="background-image:url('${p.thumb}')"` : ''}>${p.thumb ? '' : esc(plainName(p.name).slice(0, 1))}</div></td>
+    <td><b>${esc(p.name)}</b><div style="font-size:13px;color:var(--mute)">${esc(p.phone || '')}</div></td>
+    <td>${esc(p.category || '-')}</td><td>${esc([p.city, p.dong].filter(Boolean).join(' ') || '-')}</td><td class="wrap">${esc(p.benefit || '-')}</td>
+    <td><span class="tag ${p.visible === false ? 'off' : ''}">${p.visible === false ? '숨김' : '보임'}</span></td>
+    <td class="stick"><div class="ops" data-id="${esc(p.id)}"><button class="btn line sm" data-op="edit">수정</button><button class="btn line sm" data-op="vis">${p.visible === false ? '보이기' : '숨기기'}</button><button class="btn line sm red" data-op="del">삭제</button></div></td></tr>`).join('')
+    : `<tr><td colspan="7"><div class="empty">${A.partners.length ? '조건에 맞는 업체가 없습니다.' : '아직 협약 업체가 없습니다. 「업체 추가」로 시작하세요.'}</div></td></tr>`;
+}
+function setPrev(url) { $('#pPrev').style.backgroundImage = url ? `url('${url}')` : ''; $('#pDrop').classList.toggle('hide', !url); }
+async function openPartner(p) {
+  A.editP = p || null; A.photo = undefined; A.thumb = undefined;
+  $('#pTitle').textContent = p ? '업체 수정' : '업체 추가';
+  $('#pName').value = p ? p.name : ''; $('#pCat').value = p ? (p.category || BF.CATS[0]) : BF.CATS[0]; $('#pAddr').value = p ? (p.address || '') : '';
+  $('#pCity').value = p ? (p.city || '여수') : '여수'; $('#pDong').value = p ? (p.dong || '') : ''; $('#pPhone').value = p ? (p.phone || '') : '';
+  $('#pHours').value = p ? (p.hours || '') : ''; $('#pBenefit').value = p ? (p.benefit || '') : ''; $('#pVis').checked = p ? p.visible !== false : true;
+  $('#pErr').textContent = ''; setPrev(p ? p.thumb : ''); openM('mdP'); $('#pName').focus();
+}
+function shrink(img, max, q) {
+  const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', q);
+}
+$('#pPick').addEventListener('click', () => $('#pFile').click());
+$('#pFile').addEventListener('change', e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => { A.photo = shrink(img, 1100, .72); A.thumb = shrink(img, 260, .7); URL.revokeObjectURL(url); setPrev(A.thumb); };
+  img.onerror = () => { URL.revokeObjectURL(url); toast('이 사진은 읽을 수 없습니다. 다른 사진을 골라 주세요.'); };
+  img.src = url;
+});
+$('#pDrop').addEventListener('click', () => { A.photo = ''; A.thumb = ''; setPrev(''); });
+$('#pFind').addEventListener('click', async () => {
+  try {
+    if (!window.daum || !daum.Postcode) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    new daum.Postcode({ oncomplete: d => {
+      $('#pAddr').value = d.roadAddress || d.jibunAddress || d.address || '';
+      const sg = String(d.sigungu || '').split(' ')[0].replace(/(시|군)$/, '');
+      $('#pCity').value = ['여수', '순천', '광양'].includes(sg) ? sg : '그 외';
+      $('#pDong').value = d.bname1 || d.bname || '';
+    } }).open();
+  } catch (x) { toast('주소 찾기를 불러오지 못했습니다. 주소를 직접 입력해 주세요.'); }
+});
+$('#pForm').addEventListener('submit', async e => {
+  e.preventDefault(); const err = $('#pErr'); err.textContent = '';
+  const d = { name: $('#pName').value.trim(), category: $('#pCat').value, address: $('#pAddr').value.trim(), city: $('#pCity').value, dong: $('#pDong').value.trim(), phone: $('#pPhone').value.trim(), hours: $('#pHours').value.trim(), benefit: $('#pBenefit').value.trim(), visible: $('#pVis').checked };
+  if (!d.name) { err.textContent = '업체 이름을 입력해 주세요.'; return; }
+  if (!d.benefit) { err.textContent = '회원 혜택(할인 내용)을 입력해 주세요.'; return; }
+  if (A.editP) d.id = A.editP.id;
+  if (A.thumb !== undefined) d.thumb = A.thumb; else if (!A.editP) d.thumb = '';
+  const b = $('#pSave'); b.disabled = true; A.working = true;
+  try { await BF.savePartner(d, A.photo); A.working = false; closeM(); toast('저장했습니다'); await loadPartners(); } catch (x) { err.textContent = BF.friendly(x).message; }
+  b.disabled = false; A.working = false;
+});
+$('#pBody').addEventListener('click', async e => {
+  const b = e.target.closest('[data-op]'); if (!b) return;
+  const p = A.partners.find(x => x.id === b.parentElement.dataset.id); if (!p) return;
+  try {
+    if (b.dataset.op === 'edit') return openPartner(p);
+    if (b.dataset.op === 'vis') { await BF.savePartner({ id: p.id, visible: p.visible === false }); toast(p.visible === false ? '회원 화면에 보이게 했습니다' : '회원 화면에서 숨겼습니다'); }
+    if (b.dataset.op === 'del') { if (!confirm(`「${p.name}」을(를) 삭제할까요?\n삭제하면 되돌릴 수 없습니다. 잠시 감추려면 「숨기기」를 쓰세요.`)) return; await BF.deletePartner(p.id); toast('삭제했습니다'); }
+    await loadPartners();
+  } catch (x) { toast(BF.friendly(x).message); }
+});
+$('#pQ').addEventListener('input', renderPartners); $('#pF').addEventListener('change', renderPartners);
+$('#addP').addEventListener('click', () => openPartner(null));
+
+/* ───────── 뼈대 ───────── */
+function switchTab(t) {
+  $$('.nav').forEach(n => n.classList.toggle('on', n.dataset.t === t));
+  $('#tMembers').classList.toggle('hide', t !== 'members'); $('#tPartners').classList.toggle('hide', t !== 'partners'); $('#tAbout').classList.toggle('hide', t !== 'about');
+  if (t === 'members') loadMembers(); if (t === 'partners') loadPartners();
+}
+$$('.nav').forEach(n => n.addEventListener('click', () => switchTab(n.dataset.t)));
+function enter(st) {
+  $('#gate').classList.add('hide'); $('#shell').classList.remove('hide'); $('#who').textContent = st.email || '';
+  $('#aboutSub').textContent = '버전 ' + APP_VERSION + (BF.DEMO ? ' · 연습 모드 (서버에 연결하지 않음)' : ' · 서버 ' + ((BF.CFG.firebase || {}).projectId || ''));
+  $('#logs').innerHTML = CHANGELOG.map((c, i) => `<details class="acc" ${i === 0 ? 'open' : ''}><summary>버전 ${c.v}${c.v === APP_VERSION ? '<em>사용 중</em>' : ''}<small>${c.d}</small></summary><ul>${c.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`).join('');
+  $('#resetDemo').classList.toggle('hide', !BF.DEMO);
+  if (BF.DEMO) $('#openApp').href = 'index.html?demo=1';
+  BF.publishVersion(); switchTab('members');
+}
+$('#gForm').addEventListener('submit', async e => {
+  e.preventDefault(); const err = $('#gErr'); err.textContent = ''; const b = $('#gBtn'); b.disabled = true;
+  try { enter(await BF.adminLogin($('#gEmail').value.trim(), $('#gPw').value)); $('#gPw').value = ''; } catch (x) { err.textContent = BF.friendly(x).message; }
+  b.disabled = false;
+});
+$('#outBtn').addEventListener('click', async () => { await BF.logout('admin'); $('#shell').classList.add('hide'); $('#gate').classList.remove('hide'); });
+$('#resetDemo').addEventListener('click', () => { if (confirm('연습 자료를 처음 상태로 되돌릴까요?')) { BF.resetDemo(); switchTab('members'); toast('처음 상태로 되돌렸습니다'); } });
+
+(async () => {
+  $('#pCat').innerHTML = BF.CATS.map(c => `<option>${c}</option>`).join('');
+  $('#pF').innerHTML += BF.CATS.map(c => `<option>${c}</option>`).join('');
+  $('#pCity').innerHTML = BF.CITIES.map(c => `<option>${c}</option>`).join('');
+  if (BF.DEMO) {
+    const t = document.createElement('div'); t.className = 'demo-tag'; t.textContent = '연습 모드'; document.body.appendChild(t);
+    $('#gLead').textContent = '연습 모드입니다. 아무 이메일·비밀번호나 넣고 로그인하면 됩니다.';
+  }
+  try { await BF.init('admin'); } catch (e) { $('#gate').classList.remove('hide'); $('#gErr').textContent = '서버에 연결하지 못했습니다.'; return; }
+  BF.onAuth('admin', st => { if (st) enter(st); else { $('#shell').classList.add('hide'); $('#gate').classList.remove('hide'); } });
+})();
+</script>
+</body>
+</html>
