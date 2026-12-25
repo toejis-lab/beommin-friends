@@ -117,6 +117,43 @@ th.stick{background:#FBFAF7}
 .acc summary em{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--blue);border-radius:99px;padding:2px 9px}
 .acc summary small{margin-left:auto;color:var(--mute);font-weight:400}
 .acc ul{margin:10px 0 0;padding-left:20px;color:var(--sub)}
+/* 2단계 : 담당자 · 수정 이력 · 통계 */
+.nav .bd{margin-left:auto;min-width:22px;height:22px;border-radius:99px;background:var(--gold);color:#1A1407;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.tag.gold{background:#FBF1DA;color:#8A6A1E}
+button.tag{cursor:pointer}
+.mgrbox{border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px 16px 2px;margin:6px 0 12px}
+.mgrbox h4{margin:0 0 4px;font-size:15px}
+.mgrbox p{margin:0 0 12px;font-size:13.5px;color:var(--sub)}
+.kbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;line-height:1.9}
+.kbox b{font-size:19px;font-variant-numeric:tabular-nums}
+.kbox small{display:block;color:var(--sub);font-size:13.5px;line-height:1.6;margin-top:8px}
+.ed{border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:12px;overflow:hidden}
+.ed.new{border-color:var(--gold)}
+.ed .eh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:#FBFAF7;border-bottom:1px solid var(--line);font-size:14px;color:var(--sub)}
+.ed td{white-space:pre-line;vertical-align:top;width:40%}
+.ed td:first-child{width:20%;white-space:nowrap;color:var(--sub)}
+.ed td.was{background:#FCF6F4;color:var(--sub)}
+.ed td.now{background:#F3FAF6}
+.pp{display:flex;gap:14px;padding:14px;flex-wrap:wrap}
+.pp figure{margin:0;flex:1;min-width:180px}
+.pp .im{width:100%;aspect-ratio:4/3;border-radius:10px;background:#ECE9E2 center/cover;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:14px}
+.pp figcaption{font-size:13px;color:var(--sub);margin-bottom:6px}
+.pop{position:fixed;z-index:60;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px -16px rgba(10,27,46,.45);padding:6px;min-width:156px;display:none}
+.pop.on{display:block}
+.pop button{display:block;width:100%;text-align:left;height:40px;padding:0 12px;border-radius:8px;font-size:14.5px}
+.pop button:hover{background:#F6F4EF}
+.pop button.red{color:var(--warn)}
+.sub2{font-size:13px;color:var(--mute);white-space:normal}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.blk{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.blk h4{margin:0 0 10px;font-size:16px}
+.blk .none{color:var(--mute);font-size:14.5px;padding:8px 0}
+.hb{display:grid;grid-template-columns:minmax(84px,150px) 1fr 50px;gap:10px;align-items:center;font-size:14.5px;padding:5px 0}
+.hb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb .tr{background:#F0EEE9;border-radius:99px;overflow:hidden}
+.hb i{display:block;height:10px;border-radius:99px;background:var(--navy3);min-width:3px}
+.hb b{text-align:right;font-variant-numeric:tabular-nums}
+.bar input[type=date]{height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 12px}
 .toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:90;background:rgba(21,32,43,.95);color:#fff;border-radius:12px;padding:12px 20px;font-size:15px;max-width:90%}
 .demo-tag{position:fixed;right:14px;top:12px;z-index:95;font-size:12px;font-weight:700;background:var(--gold);color:#1A1407;border-radius:99px;padding:4px 10px;pointer-events:none}
 @media(max-width:860px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:14px}.side h1{margin:4px 12px 4px}.side .eyebrow{display:none}.nav{width:auto;margin:0}.side .who{margin:0 0 0 auto;border:0;padding:0}.main{padding:22px 16px 70px}.g2{grid-template-columns:1fr}}
@@ -127,7 +164,7 @@ th.stick{background:#FBFAF7}
 <!-- 로그인 -->
 <section class="gate hide" id="gate">
   <div class="l">
-    <div><div class="eyebrow">Beommin Friends · Admin</div><h1>범민 프렌즈<br>관리 화면</h1><p>회원과 협약 업체를 관리합니다.</p></div>
+    <div><div class="eyebrow">Beommin Friends · Admin</div><h1>범민 프렌즈<br>관리 화면</h1><p>회원과 협약 업체, 이용 통계를 관리합니다.</p></div>
     <small>BEOMMIN CULTURE FOUNDATION</small>
   </div>
   <div class="r">
@@ -146,7 +183,8 @@ th.stick{background:#FBFAF7}
   <aside class="side">
     <div class="eyebrow">Admin</div><h1>범민 프렌즈</h1>
     <button class="nav on" data-t="members">회원</button>
-    <button class="nav" data-t="partners">협약 업체</button>
+    <button class="nav" data-t="partners">협약 업체<span class="bd hide" id="pBadge"></span></button>
+    <button class="nav" data-t="stats">통계</button>
     <button class="nav" data-t="about">앱 정보</button>
     <div class="who"><span id="who"></span><button id="outBtn">로그아웃</button></div>
   </aside>
@@ -158,13 +196,23 @@ th.stick{background:#FBFAF7}
       <div class="stats" id="mStats"></div>
       <div class="note hide" id="pendNote"></div>
       <div class="bar"><input type="search" id="mQ" placeholder="이름이나 휴대폰 번호로 찾기"><select id="mF"><option value="">전체</option><option value="off">혜택 중지</option><option value="noacc">로그인 준비 안 됨</option><option value="first">처음 비밀번호 그대로</option></select></div>
-      <div class="box"><div class="scroll"><table><thead><tr><th>이름</th><th>휴대폰</th><th>성별</th><th>생년월일</th><th>가입일</th><th>상태</th><th class="stick"></th></tr></thead><tbody id="mBody"></tbody></table></div></div>
+      <div class="box"><div class="scroll"><table><thead><tr><th>이름</th><th>휴대폰</th><th>생년월일</th><th>상태</th><th class="stick"></th></tr></thead><tbody id="mBody"></tbody></table></div></div>
     </section>
     <!-- 협약 업체 -->
     <section id="tPartners" class="hide">
       <div class="head"><div><h2>협약 업체</h2><p>회원에게 보이는 업체와 혜택 내용입니다.</p></div><div class="acts"><button class="btn navy" id="addP">업체 추가</button></div></div>
+      <div class="note hide" id="editNote"></div>
       <div class="bar"><input type="search" id="pQ" placeholder="업체 이름, 지역으로 찾기"><select id="pF"><option value="">모든 종류</option></select></div>
-      <div class="box"><div class="scroll"><table><thead><tr><th></th><th>업체</th><th>종류</th><th>지역</th><th>혜택</th><th>보이기</th><th class="stick"></th></tr></thead><tbody id="pBody"></tbody></table></div></div>
+      <div class="box"><div class="scroll"><table><thead><tr><th></th><th>업체</th><th>혜택</th><th class="stick"></th></tr></thead><tbody id="pBody"></tbody></table></div></div>
+    </section>
+    <!-- 통계 -->
+    <section id="tStats" class="hide">
+      <div class="head"><div><h2>통계</h2><p>회원이 「회원증 보여주기」를 누른 기록을 모은 것입니다. 개인이 드러나지 않게 합계로만 보여 줍니다.</p></div>
+        <div class="acts"><button class="btn line" id="sXls">엑셀로 내려받기</button></div></div>
+      <div class="bar"><select id="sP"><option value="this">이번 달</option><option value="last">지난달</option><option value="m3">최근 3개월</option><option value="year">올해</option><option value="custom">기간 직접 정하기</option></select>
+        <input type="date" id="sFrom"><span style="color:var(--mute)">~</span><input type="date" id="sTo"><span id="sMsg" style="color:var(--sub);font-size:14.5px"></span></div>
+      <div class="stats" id="sSum"></div>
+      <div class="grid2" id="sGrid"></div>
     </section>
     <!-- 앱 정보 -->
     <section id="tAbout" class="hide">
@@ -198,11 +246,36 @@ th.stick{background:#FBFAF7}
   <div class="g2"><label class="fld"><span>전화</span><input id="pPhone" placeholder="061-000-0000"></label>
     <label class="fld"><span>영업시간</span><input id="pHours" placeholder="예: 매일 11:00 ~ 21:00"></label></div>
   <label class="fld"><span>회원 혜택 (할인 내용)</span><textarea id="pBenefit" placeholder="예: 식사 금액 10% 할인"></textarea></label>
+  <label class="fld"><span>소개 글 (없어도 됩니다)</span><textarea id="pDesc" placeholder="업체를 소개하는 글"></textarea></label>
   <label class="fld"><span>사진</span><div class="photo"><div class="pv" id="pPrev"></div><div><button type="button" class="btn line sm" id="pPick">사진 고르기</button> <button type="button" class="btn sm red hide" id="pDrop">사진 빼기</button><small style="display:block;margin-top:6px;color:var(--mute);font-size:13px">자동으로 줄여서 저장합니다.</small></div></div><input type="file" id="pFile" accept="image/*" class="hide"></label>
+  <div class="mgrbox">
+    <h4>업체 담당자 (직접 고칠 사람)</h4><p id="pMgrNote">담당자 휴대폰 번호를 넣으면, 그 번호로 앱에 들어와 이 업체의 혜택·영업시간·전화·소개 글·사진을 직접 고칠 수 있습니다. 비워 두면 재단에서만 고칩니다.</p>
+    <div class="g2"><label class="fld"><span>담당자 휴대폰 번호</span><input id="pMgrPhone" inputmode="numeric" placeholder="010-0000-0000" maxlength="13"></label>
+      <label class="fld"><span>담당자 이름</span><input id="pMgrName" placeholder="예: 홍길동 사장님"></label></div>
+    <div class="g2"><label class="fld"><span>처음 비밀번호 (6자 이상)</span><input id="pMgrPw" maxlength="20" autocomplete="off"><small>새 담당자일 때만 쓰입니다. 재단 회원이거나 이미 다른 업체 담당자인 번호는 지금 쓰는 비밀번호 그대로입니다.</small></label>
+      <div class="fld"><span>&nbsp;</span><button type="button" class="btn line hide" id="pMgrReset" style="height:46px">담당자 비밀번호 초기화</button></div></div>
+  </div>
   <label style="display:flex;align-items:center;gap:8px;margin:4px 0 2px"><input type="checkbox" id="pVis" style="width:18px;height:18px"> 회원 화면에 보이기</label>
   <div class="err" id="pErr"></div>
   <div class="foot"><button type="button" class="btn line" data-close>취소</button><button class="btn navy" id="pSave" type="submit">저장</button></div>
 </form></div>
+
+<!-- 더보기 메뉴 -->
+<div class="pop" id="pop"></div>
+
+<!-- 담당자 안내 창 -->
+<div class="modal" id="mdK"><div class="dlg">
+  <h3 id="kTitle">담당자 로그인 안내</h3><p class="lead" id="kLead"></p>
+  <div class="kbox" id="kBox"></div>
+  <div class="foot"><button type="button" class="btn navy" data-close>확인</button></div>
+</div></div>
+
+<!-- 수정 이력 창 -->
+<div class="modal" id="mdE"><div class="dlg wide">
+  <h3 id="eTitle">수정 이력</h3><p class="lead" id="eLead"></p>
+  <div id="eList"></div>
+  <div class="foot"><button type="button" class="btn line" data-close>닫기</button><button type="button" class="btn line red hide" id="eHide">회원 화면에서 숨기기</button><button type="button" class="btn navy hide" id="eSeen">확인함</button></div>
+</div></div>
 
 <!-- 엑셀 미리 보기 창 -->
 <div class="modal" id="mdX"><div class="dlg wide">
@@ -220,7 +293,7 @@ th.stick{background:#FBFAF7}
 <script src="store.js"></script>
 <script>
 /* 범민 프렌즈 · 관리 화면  (버전·변경 이력은 store.js 맨 위 APP_VERSION / CHANGELOG) */
-const A = { members: [], partners: [], editM: null, editP: null, photo: undefined, thumb: undefined, xRows: [], working: false };
+const A = { managers: [], edits: [], usage: [], histP: null, sRange: null, members: [], partners: [], editM: null, editP: null, photo: undefined, thumb: undefined, xRows: [], working: false };
 
 const toast = m => { $$('.toast').forEach(x => { x.style.display = 'none'; }); const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2800); };
 const openM = id => $('#' + id).classList.add('on');
@@ -245,16 +318,14 @@ function renderMembers() {
   const list = all.filter(m => (!q || m.name.toLowerCase().includes(q) || (qd && m.phone.includes(qd))) &&
     (!f || (f === 'off' && !m.active) || (f === 'noacc' && !m.accountReady) || (f === 'first' && m.accountReady && m.mustChange)));
   $('#mBody').innerHTML = list.length ? list.map(m => `<tr>
-    <td><b>${esc(m.name)}</b>${m.memo ? `<div style="font-size:12.5px;color:var(--mute)">${esc(m.memo)}</div>` : ''}</td>
-    <td class="num">${BF.fmtPhone(m.phone)}</td><td>${esc(m.gender || '-')}</td>
-    <td class="num">${birthOk(m.birth6) ? m.birth6 : '<span class="tag off">없음</span>'}</td><td class="num">${esc(m.joinDate || '-')}</td>
-    <td><span class="tag ${m.active ? '' : 'off'}">${m.active ? '혜택 받는 중' : '혜택 중지'}</span> ${!m.accountReady ? '<span class="tag gray">준비 안 됨</span>' : m.mustChange ? '<span class="tag blue">처음 비밀번호</span>' : '<span class="tag">비밀번호 바꿈</span>'}</td>
+    <td style="white-space:normal;min-width:120px"><b>${esc(m.name)}</b><div class="sub2 num">${esc([m.gender, m.joinDate ? '가입 ' + m.joinDate.replace(/-/g, '.') : ''].filter(Boolean).join(' · '))}</div>${m.memo ? `<div class="sub2">${esc(m.memo)}</div>` : ''}</td>
+    <td class="num">${BF.fmtPhone(m.phone)}</td>
+    <td class="num">${birthOk(m.birth6) ? m.birth6 : '<span class="tag off">없음</span>'}</td>
+    <td style="white-space:normal;line-height:1.9"><span class="tag ${m.active ? '' : 'off'}">${m.active ? '혜택 받는 중' : '혜택 중지'}</span> ${!m.accountReady ? '<span class="tag gray">준비 안 됨</span>' : m.mustChange ? '<span class="tag blue">처음 비밀번호</span>' : '<span class="tag">비밀번호 바꿈</span>'}</td>
     <td class="stick"><div class="ops" data-ph="${m.phone}">
       <button class="btn line sm" data-op="edit">수정</button>
-      <button class="btn line sm" data-op="act">${m.active ? '혜택 끄기' : '혜택 켜기'}</button>
-      <button class="btn line sm" data-op="reset">${m.accountReady ? '비밀번호 초기화' : '계정 만들기'}</button>
-      <button class="btn line sm red" data-op="del">삭제</button></div></td></tr>`).join('')
-    : `<tr><td colspan="7"><div class="empty">${all.length ? '조건에 맞는 회원이 없습니다.' : '아직 회원이 없습니다. 「회원 추가」나 「엑셀 올리기」로 시작하세요.'}</div></td></tr>`;
+      <button class="btn line sm" data-op="more">더보기</button></div></td></tr>`).join('')
+    : `<tr><td colspan="5"><div class="empty">${all.length ? '조건에 맞는 회원이 없습니다.' : '아직 회원이 없습니다. 「회원 추가」나 「엑셀 올리기」로 시작하세요.'}</div></td></tr>`;
 }
 function openMember(m) {
   A.editM = m || null;
@@ -284,10 +355,8 @@ $('#mForm').addEventListener('submit', async e => {
   } catch (x) { err.textContent = BF.friendly(x).message; loadMembers(); }
   b.disabled = false; A.working = false;
 });
-$('#mBody').addEventListener('click', async e => {
-  const b = e.target.closest('[data-op]'); if (!b) return;
-  const m = A.members.find(x => x.phone === b.parentElement.dataset.ph); if (!m) return;
-  const op = b.dataset.op;
+// 줄마다 「수정」과 「더보기」만 두고, 혜택 끄기·비밀번호 초기화·삭제는 더보기 메뉴에 넣는다 (좁은 화면에서 칸이 가려지지 않게)
+async function memberOp(m, op) {
   try {
     if (op === 'edit') return openMember(m);
     if (op === 'act') {
@@ -297,7 +366,9 @@ $('#mBody').addEventListener('click', async e => {
     if (op === 'reset') {
       if (!birthOk(m.birth6)) { toast('주민번호 앞 6자리가 없습니다. 「수정」에서 먼저 넣어 주세요.'); return; }
       if (m.accountReady && !confirm(`${m.name} 님의 비밀번호를 처음 상태(주민번호 앞 6자리)로 되돌릴까요?\n회원은 다시 로그인해서 새 비밀번호를 정해야 합니다.`)) return;
-      b.disabled = true; await BF.makeAccount(m.phone); toast(m.accountReady ? '비밀번호를 처음 상태로 되돌렸습니다' : '로그인 계정을 만들었습니다');
+      if (A.working) return; A.working = true; toast(m.accountReady ? '비밀번호를 되돌리는 중…' : '로그인 계정을 만드는 중…');
+      try { await BF.makeAccount(m.phone); } finally { A.working = false; }
+      toast(m.accountReady ? '비밀번호를 처음 상태로 되돌렸습니다' : '로그인 계정을 만들었습니다');
     }
     if (op === 'del') {
       if (!confirm(`${m.name} 님(${BF.fmtPhone(m.phone)})을 명단에서 삭제할까요?\n삭제하면 되돌릴 수 없습니다.`)) return;
@@ -305,6 +376,23 @@ $('#mBody').addEventListener('click', async e => {
     }
     await loadMembers();
   } catch (x) { toast(BF.friendly(x).message); loadMembers(); }
+}
+function openMPop(m, btn) {
+  const pop = $('#pop'); pop.dataset.kind = 'm'; pop.dataset.id = m.phone;
+  pop.innerHTML = `<button data-op="act">${m.active ? '혜택 끄기' : '혜택 켜기'}</button><button data-op="reset">${m.accountReady ? '비밀번호 초기화' : '로그인 계정 만들기'}</button><button class="red" data-op="del">삭제</button>`;
+  placePop(btn);
+}
+function placePop(btn) {
+  const pop = $('#pop'); pop.classList.add('on');
+  const r = btn.getBoundingClientRect(), w = pop.offsetWidth, hh = pop.offsetHeight;
+  pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
+  pop.style.top = (r.bottom + hh + 8 > innerHeight ? Math.max(8, r.top - hh - 4) : r.bottom + 4) + 'px';
+}
+$('#mBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-op]'); if (!b) return;
+  const m = A.members.find(x => x.phone === b.parentElement.dataset.ph); if (!m) return;
+  if (b.dataset.op === 'more') { e.stopPropagation(); return openMPop(m, b); }
+  memberOp(m, b.dataset.op);
 });
 $('#mQ').addEventListener('input', renderMembers); $('#mF').addEventListener('change', renderMembers);
 $('#addM').addEventListener('click', () => openMember(null));
@@ -327,6 +415,9 @@ $('#pendNote').addEventListener('click', async e => {
 });
 
 /* ───────── 엑셀 올리기 ───────── */
+async function loadXLSX() {
+  if (!window.XLSX) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'; s.onload = ok; s.onerror = () => no(BF.fail('엑셀 도구를 불러오지 못했습니다. 인터넷을 확인해 주세요.')); document.head.appendChild(s); });
+}
 function parseDate(v) {
   const s = String(v == null ? '' : v).trim(); if (!s) return '';
   const fix = (y, m, d) => { y = +y; if (y < 100) y += (y > (new Date().getFullYear() % 100) + 1 ? 1900 : 2000); m = +m; d = +d; if (!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return ''; return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'); };
@@ -380,7 +471,7 @@ $('#xlsBtn').addEventListener('click', () => $('#xlsFile').click());
 $('#xlsFile').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
-    if (!window.XLSX) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'; s.onload = ok; s.onerror = () => no(BF.fail('엑셀을 읽는 도구를 불러오지 못했습니다. 인터넷을 확인해 주세요.')); document.head.appendChild(s); });
+    await loadXLSX();
     const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
     const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' });
     showImport(parseRows(rows), f.name);
@@ -403,19 +494,30 @@ $('#xGo').addEventListener('click', async () => {
 
 /* ───────── 협약 업체 ───────── */
 async function loadPartners() {
-  try { A.partners = (await BF.listPartners(true)).sort((a, b) => plainName(a.name).localeCompare(plainName(b.name), 'ko')); } catch (e) { toast(e.message); A.partners = []; }
+  try {
+    const [ps, gs, es] = await Promise.all([BF.listPartners(true), BF.listManagers(), BF.listEdits()]);
+    A.partners = ps.sort((a, b) => plainName(a.name).localeCompare(plainName(b.name), 'ko')); A.managers = gs; A.edits = es;
+  } catch (e) { toast(BF.friendly(e).message); A.partners = []; A.managers = []; A.edits = []; }
   renderPartners();
 }
+const mgrOf = id => A.managers.find(g => g.partnerIds.includes(id));
+const fmtAt = t => { if (!t) return '-'; const d = new Date(t), p = x => String(x).padStart(2, '0'); return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
+const rndPw = () => String(Math.floor(100000 + Math.random() * 900000));
+const appUrl = () => location.href.replace(/admin\.html.*$/, '');
 function renderPartners() {
   const q = $('#pQ').value.trim().toLowerCase(), f = $('#pF').value;
   const list = A.partners.filter(p => (!f || p.category === f) && (!q || [p.name, p.city, p.dong, p.address, p.benefit].join(' ').toLowerCase().includes(q)));
-  $('#pBody').innerHTML = list.length ? list.map(p => `<tr>
+  const unseen = A.partners.filter(p => p.unseen).length;
+  const bd = $('#pBadge'); bd.textContent = unseen; bd.classList.toggle('hide', !unseen);
+  const en = $('#editNote'); en.classList.toggle('hide', !unseen);
+  if (unseen) en.innerHTML = `<span>업체 담당자가 직접 고친 업체가 <b>${unseen}곳</b> 있습니다. 바뀌기 전과 바뀐 뒤를 확인해 주세요.</span><button class="btn navy" id="editGo">바뀐 내용 보기</button>`;
+  $('#pBody').innerHTML = list.length ? list.map(p => { const g = mgrOf(p.id), hasHist = A.edits.some(e => e.partnerId === p.id); return `<tr>
     <td><div class="th" ${p.thumb ? `style="background-image:url('${p.thumb}')"` : ''}>${p.thumb ? '' : esc(plainName(p.name).slice(0, 1))}</div></td>
-    <td><b>${esc(p.name)}</b><div style="font-size:13px;color:var(--mute)">${esc(p.phone || '')}</div></td>
-    <td>${esc(p.category || '-')}</td><td>${esc([p.city, p.dong].filter(Boolean).join(' ') || '-')}</td><td class="wrap">${esc(p.benefit || '-')}</td>
-    <td><span class="tag ${p.visible === false ? 'off' : ''}">${p.visible === false ? '숨김' : '보임'}</span></td>
-    <td class="stick"><div class="ops" data-id="${esc(p.id)}"><button class="btn line sm" data-op="edit">수정</button><button class="btn line sm" data-op="vis">${p.visible === false ? '보이기' : '숨기기'}</button><button class="btn line sm red" data-op="del">삭제</button></div></td></tr>`).join('')
-    : `<tr><td colspan="7"><div class="empty">${A.partners.length ? '조건에 맞는 업체가 없습니다.' : '아직 협약 업체가 없습니다. 「업체 추가」로 시작하세요.'}</div></td></tr>`;
+    <td data-id="${esc(p.id)}" style="white-space:normal;min-width:200px"><b>${esc(p.name)}</b> ${p.visible === false ? '<span class="tag off">숨김</span>' : ''} ${p.unseen ? '<button class="tag gold" data-op="hist">최근 수정됨</button>' : ''}<div class="sub2">${esc([p.category, [p.city, p.dong].filter(Boolean).join(' ')].filter(Boolean).join(' · '))}${p.phone ? ' · ' + esc(p.phone) : ''}</div>
+      <div class="sub2" style="margin-top:3px">담당자 ${g ? `<span class="num" style="color:var(--ink)">${BF.fmtPhone(g.phone)}</span>${g.name ? ' ' + esc(g.name) : ''} ${g.linked === 'member' ? '<span class="tag blue">회원</span>' : g.mustChange ? '<span class="tag gray">처음 비밀번호</span>' : ''}` : '없음'}</div></td>
+    <td class="wrap">${esc(p.benefit || '-')}</td>
+    <td class="stick"><div class="ops" data-id="${esc(p.id)}"><button class="btn line sm" data-op="edit">수정</button><button class="btn line sm" data-op="more" data-hist="${hasHist ? 1 : ''}">더보기</button></div></td></tr>`; }).join('')
+    : `<tr><td colspan="4"><div class="empty">${A.partners.length ? '조건에 맞는 업체가 없습니다.' : '아직 협약 업체가 없습니다. 「업체 추가」로 시작하세요.'}</div></td></tr>`;
 }
 function setPrev(url) { $('#pPrev').style.backgroundImage = url ? `url('${url}')` : ''; $('#pDrop').classList.toggle('hide', !url); }
 async function openPartner(p) {
@@ -424,6 +526,10 @@ async function openPartner(p) {
   $('#pName').value = p ? p.name : ''; $('#pCat').value = p ? (p.category || BF.CATS[0]) : BF.CATS[0]; $('#pAddr').value = p ? (p.address || '') : '';
   $('#pCity').value = p ? (p.city || '여수') : '여수'; $('#pDong').value = p ? (p.dong || '') : ''; $('#pPhone').value = p ? (p.phone || '') : '';
   $('#pHours').value = p ? (p.hours || '') : ''; $('#pBenefit').value = p ? (p.benefit || '') : ''; $('#pVis').checked = p ? p.visible !== false : true;
+  $('#pDesc').value = p ? (p.desc || '') : '';
+  const g = p ? mgrOf(p.id) : null;
+  $('#pMgrPhone').value = g ? BF.fmtPhone(g.phone) : ''; $('#pMgrName').value = g ? g.name : ''; $('#pMgrPw').value = rndPw();
+  $('#pMgrReset').classList.toggle('hide', !(g && g.linked !== 'member'));
   $('#pErr').textContent = ''; setPrev(p ? p.thumb : ''); openM('mdP'); $('#pName').focus();
 }
 function shrink(img, max, q) {
@@ -453,33 +559,171 @@ $('#pFind').addEventListener('click', async () => {
 });
 $('#pForm').addEventListener('submit', async e => {
   e.preventDefault(); const err = $('#pErr'); err.textContent = '';
-  const d = { name: $('#pName').value.trim(), category: $('#pCat').value, address: $('#pAddr').value.trim(), city: $('#pCity').value, dong: $('#pDong').value.trim(), phone: $('#pPhone').value.trim(), hours: $('#pHours').value.trim(), benefit: $('#pBenefit').value.trim(), visible: $('#pVis').checked };
+  const d = { name: $('#pName').value.trim(), category: $('#pCat').value, address: $('#pAddr').value.trim(), city: $('#pCity').value, dong: $('#pDong').value.trim(), phone: $('#pPhone').value.trim(), hours: $('#pHours').value.trim(), benefit: $('#pBenefit').value.trim(), desc: $('#pDesc').value.trim(), visible: $('#pVis').checked };
+  const gPhone = BF.digits($('#pMgrPhone').value), gName = $('#pMgrName').value.trim(), gPw = $('#pMgrPw').value.trim();
   if (!d.name) { err.textContent = '업체 이름을 입력해 주세요.'; return; }
   if (!d.benefit) { err.textContent = '회원 혜택(할인 내용)을 입력해 주세요.'; return; }
+  if (gPhone && !BF.validPhone(gPhone)) { err.textContent = '담당자 휴대폰 번호를 정확히 입력해 주세요. (010으로 시작)'; return; }
   if (A.editP) d.id = A.editP.id;
   if (A.thumb !== undefined) d.thumb = A.thumb; else if (!A.editP) d.thumb = '';
   const b = $('#pSave'); b.disabled = true; A.working = true;
-  try { await BF.savePartner(d, A.photo); A.working = false; closeM(); toast('저장했습니다'); await loadPartners(); } catch (x) { err.textContent = BF.friendly(x).message; }
+  try {
+    const saved = await BF.savePartner(d, A.photo);
+    A.editP = { ...(A.editP || {}), ...d, id: saved.id }; A.photo = undefined; A.thumb = undefined;      // 담당자 등록에서 막혀도 업체가 두 번 만들어지지 않게
+    const cur = mgrOf(saved.id); let r = null;
+    if ((cur ? cur.phone : '') !== gPhone || (cur && gName !== cur.name)) {
+      try { r = await BF.setManager(saved.id, gPhone, gName, gPw); }
+      catch (x) { err.textContent = '업체 정보는 저장했습니다. 다만 담당자는 등록하지 못했습니다 : ' + BF.friendly(x).message; b.disabled = false; A.working = false; loadPartners(); return; }
+    }
+    A.working = false; closeM(); toast('저장했습니다'); await loadPartners();
+    if (r && ['new', 'member', 'existing'].includes(r.kind)) showMgrInfo(r.kind, gPhone, gPw, d.name);
+    else if (r && r.kind === 'none') toast('저장했습니다. 담당자를 뺐습니다');
+  } catch (x) { err.textContent = BF.friendly(x).message; }
   b.disabled = false; A.working = false;
 });
-$('#pBody').addEventListener('click', async e => {
-  const b = e.target.closest('[data-op]'); if (!b) return;
-  const p = A.partners.find(x => x.id === b.parentElement.dataset.id); if (!p) return;
+$('#pMgrPhone').addEventListener('input', e => { e.target.value = BF.fmtPhone(e.target.value).slice(0, 13); });
+// 담당자에게 알려 줄 내용 (처음 비밀번호는 서버에 남기지 않으므로 이 창에서만 볼 수 있다)
+function showMgrInfo(kind, phone, pw, pname) {
+  $('#kTitle').textContent = kind === 'reset' ? '담당자 비밀번호를 초기화했습니다' : '담당자를 등록했습니다';
+  $('#kLead').textContent = `「${pname}」 담당자에게 아래 내용을 전화나 문자로 알려 주세요.`;
+  const head = `접속 주소 : <b style="font-size:15.5px">${esc(appUrl())}</b><br>휴대폰 번호 : <b>${BF.fmtPhone(phone)}</b><br>`;
+  $('#kBox').innerHTML = kind === 'member' ? head + '비밀번호 : <b>지금 쓰는 회원 비밀번호 그대로</b><small>재단 회원인 번호입니다. 회원 화면에 「내 업체 관리」 단추가 새로 보입니다. (앱을 한 번 닫았다 열면 보입니다)</small>'
+    : kind === 'existing' ? head + '비밀번호 : <b>지금 쓰는 비밀번호 그대로</b><small>이미 다른 업체의 담당자인 번호입니다. 같은 로그인으로 이 업체도 함께 고칠 수 있습니다.</small>'
+    : head + `처음 비밀번호 : <b>${esc(pw)}</b><small>처음 들어오면 본인만 아는 비밀번호로 바꾸게 됩니다.<br><b style="font-size:13.5px;color:var(--warn)">이 처음 비밀번호는 이 창을 닫으면 다시 볼 수 없습니다.</b> 잊었을 때는 업체 「수정」에서 「담당자 비밀번호 초기화」를 누르면 새로 정할 수 있습니다.</small>`;
+  openM('mdK');
+}
+$('#pMgrReset').addEventListener('click', async () => {
+  const p = A.editP, g = p && mgrOf(p.id), pw = $('#pMgrPw').value.trim(), err = $('#pErr'); if (!g || A.working) return;
+  if (pw.length < 6) { err.textContent = '처음 비밀번호를 6자 이상으로 정해 주세요.'; return; }
+  if (!confirm(`${g.name || '담당자'}(${BF.fmtPhone(g.phone)})의 비밀번호를 「${pw}」(으)로 초기화할까요?\n담당자는 이 비밀번호로 다시 로그인해서 새 비밀번호를 정해야 합니다.`)) return;
+  A.working = true; const b = $('#pMgrReset'); b.disabled = true;
+  try { await BF.resetManager(g.phone, pw); A.working = false; closeM(); await loadPartners(); showMgrInfo('reset', g.phone, pw, p.name); } catch (x) { err.textContent = BF.friendly(x).message; }
+  b.disabled = false; A.working = false;
+});
+
+/* ───────── 수정 이력 (업체 담당자가 고친 내용의 바뀌기 전·후) ───────── */
+async function openHist(p) {
+  A.histP = p; const list = A.edits.filter(e => e.partnerId === p.id), newN = list.filter(e => !e.seen).length;
+  $('#eTitle').textContent = `「${p.name}」 수정 이력`;
+  $('#eLead').textContent = list.length ? `업체 담당자가 직접 고친 내용입니다. 모두 ${list.length}건${newN ? ', 아직 확인하지 않은 것 ' + newN + '건' : ''}.` : '담당자가 고친 기록이 없습니다.';
+  const lastPhoto = list.find(e => e.photoChanged);
+  $('#eList').innerHTML = list.map(e => `<div class="ed ${e.seen ? '' : 'new'}"><div class="eh"><span class="num">${fmtAt(e.at)}</span>${e.seen ? '<span class="tag gray">확인함</span>' : '<span class="tag gold">새로 바뀜</span>'}</div>
+    ${e.changes && e.changes.length ? `<table><thead><tr><th>항목</th><th>바뀌기 전</th><th>바뀐 뒤</th></tr></thead><tbody>${e.changes.map(c => `<tr><td>${esc(c.label || c.k)}</td><td class="was">${esc(c.before) || '(비어 있음)'}</td><td class="now">${esc(c.after) || '(비어 있음)'}</td></tr>`).join('')}</tbody></table>` : ''}
+    ${e.photoChanged ? (e === lastPhoto ? '<div class="pp" id="ePhotos"><figure><figcaption>바뀌기 전 사진</figcaption><div class="im" id="eOld">불러오는 중…</div></figure><figure><figcaption>지금 사진</figcaption><div class="im" id="eNew">불러오는 중…</div></figure></div>' : '<div style="padding:12px 14px;color:var(--sub);font-size:14px">사진을 바꿨습니다. (옛 사진은 가장 최근에 바꾼 것만 남깁니다)</div>') : ''}</div>`).join('');
+  $('#eSeen').classList.toggle('hide', !p.unseen); $('#eHide').classList.toggle('hide', p.visible === false);
+  openM('mdE');
+  if (lastPhoto) {
+    const put = (el, url) => { if (!el) return; if (url) { el.style.backgroundImage = `url('${url}')`; el.textContent = ''; } else el.textContent = '사진 없음'; };
+    const [o, nw] = await Promise.all([BF.getOldPhoto(p.id), BF.getPhoto(p.id)]);
+    put($('#eOld'), o && (o.data || o.thumb)); put($('#eNew'), nw || p.thumb);
+  }
+}
+$('#eSeen').addEventListener('click', async () => {
+  const p = A.histP; if (!p) return;
+  try { await BF.markSeen(p.id); closeM(); await loadPartners(); const nx = nextUnseen(); if (nx) { toast('확인했습니다. 다음 업체를 보여 드립니다'); openHist(nx); } else toast('확인했습니다. 모두 확인을 마쳤습니다'); } catch (x) { toast(BF.friendly(x).message); }
+});
+$('#eHide').addEventListener('click', async () => {
+  const p = A.histP; if (!p) return;
+  if (!confirm(`「${p.name}」을(를) 회원 화면에서 숨길까요?\n업체 「보이기」로 다시 보이게 할 수 있습니다.`)) return;
+  try { await BF.savePartner({ id: p.id, visible: false }); toast('회원 화면에서 숨겼습니다'); await loadPartners(); const np = A.partners.find(x => x.id === p.id); if (np) openHist(np); } catch (x) { toast(BF.friendly(x).message); }
+});
+// 줄마다 「수정」과 「더보기」만 두고, 나머지(수정 이력·숨기기·삭제)는 더보기 메뉴에 넣는다 (좁은 화면에서 칸이 가려지지 않게)
+const closePop = () => $('#pop').classList.remove('on');
+function openPop(p, btn) {
+  const pop = $('#pop'); pop.dataset.kind = 'p'; pop.dataset.id = p.id;
+  pop.innerHTML = (btn.dataset.hist ? '<button data-op="hist">수정 이력 보기</button>' : '') + `<button data-op="vis">${p.visible === false ? '회원 화면에 보이기' : '회원 화면에서 숨기기'}</button><button class="red" data-op="del">삭제</button>`;
+  placePop(btn);
+}
+async function partnerOp(p, op) {
   try {
-    if (b.dataset.op === 'edit') return openPartner(p);
-    if (b.dataset.op === 'vis') { await BF.savePartner({ id: p.id, visible: p.visible === false }); toast(p.visible === false ? '회원 화면에 보이게 했습니다' : '회원 화면에서 숨겼습니다'); }
-    if (b.dataset.op === 'del') { if (!confirm(`「${p.name}」을(를) 삭제할까요?\n삭제하면 되돌릴 수 없습니다. 잠시 감추려면 「숨기기」를 쓰세요.`)) return; await BF.deletePartner(p.id); toast('삭제했습니다'); }
+    if (op === 'edit') return openPartner(p);
+    if (op === 'hist') return openHist(p);
+    if (op === 'vis') { await BF.savePartner({ id: p.id, visible: p.visible === false }); toast(p.visible === false ? '회원 화면에 보이게 했습니다' : '회원 화면에서 숨겼습니다'); }
+    if (op === 'del') { if (!confirm(`「${p.name}」을(를) 삭제할까요?\n삭제하면 되돌릴 수 없습니다. 잠시 감추려면 「숨기기」를 쓰세요.`)) return; await BF.deletePartner(p.id); toast('삭제했습니다'); }
     await loadPartners();
   } catch (x) { toast(BF.friendly(x).message); }
+}
+$('#pBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-op]'); if (!b) return;
+  const p = A.partners.find(x => x.id === b.parentElement.dataset.id); if (!p) return;
+  if (b.dataset.op === 'more') { e.stopPropagation(); return openPop(p, b); }
+  partnerOp(p, b.dataset.op);
 });
+$('#pop').addEventListener('click', e => {
+  const b = e.target.closest('[data-op]'); if (!b) return;
+  const pop = $('#pop'), id = pop.dataset.id, kind = pop.dataset.kind; closePop();
+  if (kind === 'm') { const m = A.members.find(x => x.phone === id); if (m) memberOp(m, b.dataset.op); }
+  else { const p = A.partners.find(x => x.id === id); if (p) partnerOp(p, b.dataset.op); }
+});
+document.addEventListener('click', e => { if (!e.target.closest('#pop')) closePop(); });
+addEventListener('scroll', closePop, true); addEventListener('resize', closePop);
+// 안내 줄의 「바뀐 내용 보기」 : 아직 확인하지 않은 업체를 차례로 보여 준다
+const nextUnseen = () => A.partners.find(p => p.unseen);
+$('#editNote').addEventListener('click', e => { if (!e.target.closest('#editGo')) return; const p = nextUnseen(); if (p) openHist(p); });
 $('#pQ').addEventListener('input', renderPartners); $('#pF').addEventListener('change', renderPartners);
 $('#addP').addEventListener('click', () => openPartner(null));
+
+/* ───────── 통계 ───────── */
+const dstr = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function statRange() {
+  const v = $('#sP').value, n = new Date(), y = n.getFullYear(), m = n.getMonth();
+  if (v === 'this') return [dstr(new Date(y, m, 1)), dstr(n)];
+  if (v === 'last') return [dstr(new Date(y, m - 1, 1)), dstr(new Date(y, m, 0))];
+  if (v === 'm3') return [dstr(new Date(y, m - 2, 1)), dstr(n)];
+  if (v === 'year') return [y + '-01-01', dstr(n)];
+  return [$('#sFrom').value, $('#sTo').value];
+}
+const tally = (list, key) => { const o = {}; list.forEach(u => { const k = key(u) || '알 수 없음'; o[k] = (o[k] || 0) + 1; }); return o; };
+const byCount = o => Object.entries(o).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko'));
+const inOrder = (o, order) => [...order.filter(k => o[k]).map(k => [k, o[k]]), ...Object.entries(o).filter(e => !order.includes(e[0]))];
+function statTables(us) {
+  const dongs = tally(us.filter(u => u.city === '여수'), u => u.dong);
+  return [
+    ['월별', Object.entries(tally(us, u => u.ym)).sort((a, b) => a[0].localeCompare(b[0])).map(e => [e[0].replace('-', '년 ') + '월', e[1]])],
+    ['업체별', byCount(tally(us, u => u.partnerName))],
+    ['종류별', inOrder(tally(us, u => u.category), BF.CATS)],
+    ['지역별', inOrder(tally(us, u => u.city), BF.CITIES)],
+    ['여수 동별', byCount(dongs)],
+    ['성별', inOrder(tally(us, u => u.gender), ['남', '여'])],
+    ['연령대별', inOrder(tally(us, u => u.age), BF.AGES)]
+  ];
+}
+function renderStats() {
+  const us = A.usage, [from, to] = A.sRange || ['', ''];
+  const members = new Set(us.map(u => u.member)).size, shops = new Set(us.map(u => u.partnerId)).size;
+  $('#sSum').innerHTML = [['이용 횟수', us.length], ['이용한 회원 수', members], ['이용된 업체 수', shops]].map(s => `<div class="stat"><span>${s[0]}</span><b class="num">${s[1].toLocaleString()}</b></div>`).join('');
+  $('#sMsg').textContent = from ? `${from.replace(/-/g, '.')} ~ ${to.replace(/-/g, '.')}` : '';
+  $('#sGrid').innerHTML = statTables(us).map(([title, rows]) => {
+    const max = Math.max(1, ...rows.map(r => r[1])), top = title === '업체별' ? rows.slice(0, 15) : rows;
+    return `<div class="blk"><h4>${title}${title === '업체별' && rows.length > 15 ? ` <span style="font-weight:400;color:var(--mute);font-size:13.5px">많은 순 15곳 (전체는 엑셀에)</span>` : ''}</h4>${top.length ? top.map(r => `<div class="hb"><span title="${esc(r[0])}">${esc(r[0])}</span><div class="tr"><i style="width:${Math.round(r[1] / max * 100)}%"></i></div><b>${r[1].toLocaleString()}</b></div>`).join('') : '<div class="none">기록이 없습니다.</div>'}</div>`;
+  }).join('');
+}
+async function loadStats() {
+  const [from, to] = statRange(); const custom = $('#sP').value === 'custom';
+  $('#sFrom').disabled = $('#sTo').disabled = !custom; if (!custom) { $('#sFrom').value = from; $('#sTo').value = to; }
+  if (!from || !to || from > to) { $('#sMsg').textContent = '시작 날짜와 끝 날짜를 확인해 주세요.'; return; }
+  A.sRange = [from, to]; $('#sMsg').textContent = '불러오는 중…';
+  try { A.usage = await BF.listUsage(from, to); } catch (e) { A.usage = []; toast(BF.friendly(e).message); }
+  renderStats();
+}
+$('#sP').addEventListener('change', loadStats); $('#sFrom').addEventListener('change', loadStats); $('#sTo').addEventListener('change', loadStats);
+$('#sXls').addEventListener('click', async () => {
+  if (!A.sRange) return; const us = A.usage, [from, to] = A.sRange;
+  try {
+    await loadXLSX(); const wb = XLSX.utils.book_new();
+    const sum = [['범민 프렌즈 이용 통계'], ['기간', from + ' ~ ' + to], ['이용 횟수', us.length], ['이용한 회원 수', new Set(us.map(u => u.member)).size], ['이용된 업체 수', new Set(us.map(u => u.partnerId)).size], [], ['회원 한 명이 한 업체에서 하루에 여러 번 눌러도 1건으로 셉니다.']];
+    const add = (name, rows, w) => { const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = w.map(x => ({ wch: x })); XLSX.utils.book_append_sheet(wb, ws, name); };
+    add('요약', sum, [18, 26]);
+    statTables(us).forEach(([title, rows]) => add(title, [[title.replace('별', ''), '이용 횟수'], ...rows], [28, 12]));
+    XLSX.writeFile(wb, `범민프렌즈_통계_${from}_${to}.xlsx`);
+  } catch (x) { toast(BF.friendly(x).message); }
+});
 
 /* ───────── 뼈대 ───────── */
 function switchTab(t) {
   $$('.nav').forEach(n => n.classList.toggle('on', n.dataset.t === t));
-  $('#tMembers').classList.toggle('hide', t !== 'members'); $('#tPartners').classList.toggle('hide', t !== 'partners'); $('#tAbout').classList.toggle('hide', t !== 'about');
-  if (t === 'members') loadMembers(); if (t === 'partners') loadPartners();
+  $('#tMembers').classList.toggle('hide', t !== 'members'); $('#tPartners').classList.toggle('hide', t !== 'partners'); $('#tStats').classList.toggle('hide', t !== 'stats'); $('#tAbout').classList.toggle('hide', t !== 'about');
+  if (t === 'members') loadMembers(); if (t === 'partners') loadPartners(); if (t === 'stats') loadStats();
 }
 $$('.nav').forEach(n => n.addEventListener('click', () => switchTab(n.dataset.t)));
 function enter(st) {
@@ -488,7 +732,7 @@ function enter(st) {
   $('#logs').innerHTML = CHANGELOG.map((c, i) => `<details class="acc" ${i === 0 ? 'open' : ''}><summary>버전 ${c.v}${c.v === APP_VERSION ? '<em>사용 중</em>' : ''}<small>${c.d}</small></summary><ul>${c.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`).join('');
   $('#resetDemo').classList.toggle('hide', !BF.DEMO);
   if (BF.DEMO) $('#openApp').href = 'index.html?demo=1';
-  BF.publishVersion(); switchTab('members');
+  BF.publishVersion(); switchTab('members'); loadPartners();
 }
 $('#gForm').addEventListener('submit', async e => {
   e.preventDefault(); const err = $('#gErr'); err.textContent = ''; const b = $('#gBtn'); b.disabled = true;

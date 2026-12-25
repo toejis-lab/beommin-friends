@@ -26,7 +26,7 @@
 html,body{margin:0;height:100%}
 body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   color:var(--ink);background:#E4E0D8;font-size:17px;line-height:1.5;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;word-break:keep-all}
-button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 .app{max-width:480px;margin:0 auto;min-height:100dvh;background:var(--paper);position:relative;overflow-x:hidden;box-shadow:0 0 60px rgba(10,27,46,.12)}
 .hide{display:none!important}
@@ -199,6 +199,21 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .light .fld input::placeholder{color:#B5BCC3}
 .light .fld input:focus{border-color:var(--navy3);background:#fff}
 
+/* 업체 담당자 화면 */
+.fld textarea{width:100%;min-height:96px;border-radius:14px;border:1px solid var(--line);background:#fff;padding:14px 16px;font-size:17px;line-height:1.5;color:var(--ink);outline:0;resize:vertical}
+.fld textarea:focus{border-color:var(--navy3)}
+.desc{margin:18px 2px 0;font-size:16.5px;color:var(--sub);white-space:pre-line;line-height:1.65}
+.bizbtn{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:12px;min-height:56px;padding:0 18px;border-radius:14px;background:#fff;border:1px solid var(--gold);font-size:16.5px;font-weight:600;text-align:left}
+.bizbtn small{color:#9A7B3C;font-weight:700;font-size:15px}
+.pi .st{font-size:13.5px;font-weight:600;color:var(--ok)}
+.pi .st.off{color:var(--warn)}
+.ephoto{display:flex;gap:14px;align-items:center}
+.ephoto .pv{width:120px;height:90px;border-radius:12px;background:#ECE9E2 center/cover;border:1px solid var(--line);flex:none}
+.sbtn{height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:600;margin:0 6px 6px 0}
+.sbtn.red{color:var(--warn)}
+.fixed{margin:4px 0 18px;padding:14px 16px;border-radius:14px;background:#FBFAF7;border:1px solid var(--line);font-size:15px;color:var(--sub);line-height:1.65}
+.fixed b{color:var(--ink);font-weight:600}
+
 .upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--safe-t) + 10px);z-index:60;width:calc(100% - 24px);max-width:456px;background:var(--navy);color:#fff;border:1px solid rgba(194,165,107,.5);border-radius:14px;padding:12px 14px 12px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15.5px;box-shadow:0 14px 30px -12px rgba(0,0,0,.5)}
 .upd button{height:38px;padding:0 14px;border-radius:10px;background:var(--gold);color:#1A1407;font-weight:700;font-size:15px}
 .demo-tag{position:fixed;right:10px;top:calc(var(--safe-t) + 10px);z-index:70;font-size:12px;font-weight:700;background:var(--gold);color:#1A1407;border-radius:99px;padding:4px 10px;pointer-events:none}
@@ -226,7 +241,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
       <div class="err" id="lgErr"></div>
       <button class="btn gold" id="lgBtn" type="submit">로그인</button>
     </form>
-    <div class="hint" id="lgHint"><b>처음 오셨나요?</b><br>처음 비밀번호는 <b>주민번호 앞 6자리</b>(생년월일)입니다.<br>로그인한 뒤 나만의 비밀번호로 바꾸게 됩니다.</div>
+    <div class="hint" id="lgHint"><b>처음 오셨나요?</b><br>처음 비밀번호는 <b>주민번호 앞 6자리</b>(생년월일)입니다.<br>로그인한 뒤 나만의 비밀번호로 바꾸게 됩니다.<br><span style="opacity:.75">협약 업체 담당자는 재단에서 안내받은 비밀번호로 들어옵니다.</span></div>
     <div class="foot">BEOMMIN CULTURE FOUNDATION</div>
   </section>
 
@@ -256,6 +271,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
       </header>
       <div class="body">
         <button class="mcard" id="miniCard" aria-label="회원증 크게 보기"></button>
+        <button class="bizbtn hide" id="bizBtn"><span>내 업체 관리</span><small>고치기 ›</small></button>
         <div class="sec"><h3>협약 업체</h3><span id="pCount"></span></div>
         <div class="search">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -279,6 +295,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
       <div class="body">
         <div class="panel" id="meInfo"></div>
         <div class="panel">
+          <button class="menu hide" id="mBiz">내 업체 관리 <small>›</small></button>
           <button class="menu" id="mPw">비밀번호 바꾸기 <small>›</small></button>
           <button class="menu hide" id="mInstall">앱 설치하기 <small>›</small></button>
           <button class="menu red" id="mOut">로그아웃</button>
@@ -296,10 +313,51 @@ button{cursor:pointer;border:0;background:none;padding:0}
     </nav>
   </section>
 
+  <!-- 업체 담당자만인 사람의 첫 화면 -->
+  <section class="hide" id="biz">
+    <header class="top">
+      <div class="eyebrow">Partner</div>
+      <h2 id="bizHello"></h2>
+      <p>우리 업체의 혜택과 정보를 직접 고칩니다. 고치면 회원에게 바로 보입니다.</p>
+    </header>
+    <div class="body" style="padding-bottom:calc(var(--safe-b) + 40px)">
+      <div class="plist" id="bizList"></div>
+      <div class="sec"><h3>설정</h3></div>
+      <div class="panel">
+        <button class="menu" id="bPw">비밀번호 바꾸기 <small>›</small></button>
+        <button class="menu hide" id="bInstall">앱 설치하기 <small>›</small></button>
+        <button class="menu red" id="bOut">로그아웃</button>
+      </div>
+      <div class="panel hide" id="bIos"><div class="guide"><b>아이폰 홈 화면에 넣는 방법</b><br>① 사파리 아래쪽 <b>공유 버튼</b>(네모에 화살표)을 누릅니다.<br>② <b>「홈 화면에 추가」</b>를 누릅니다.<br>③ 오른쪽 위 <b>「추가」</b>를 누릅니다.</div></div>
+      <div class="sec"><h3>앱 정보</h3><span id="bVer"></span></div>
+      <div class="panel" id="bLogs"></div>
+    </div>
+  </section>
+
   <!-- 업체 자세히 -->
   <div class="ov" id="ovDetail"><div class="sheet" id="detail"></div></div>
   <!-- 회원증 크게 -->
   <div class="ov" id="ovCard"><div class="cv" id="cardView"></div></div>
+  <!-- 내 업체 목록 (회원이면서 담당자인 사람) -->
+  <div class="ov" id="ovBiz"><div class="sheet light">
+    <button class="back" data-back aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="psheet"><h2>내 업체 관리</h2><p class="lead">고칠 업체를 눌러 주세요. 고치면 회원에게 바로 보입니다.</p><div class="plist" id="bizList2"></div></div>
+  </div></div>
+  <!-- 업체 정보 고치기 -->
+  <div class="ov" id="ovEdit"><div class="sheet light">
+    <button class="back" data-back aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <form class="psheet" id="eForm">
+      <h2 id="eName"></h2><p class="lead" id="eLead"></p>
+      <label class="fld"><span>회원 혜택 (할인 내용)</span><textarea id="eBenefit" placeholder="예: 식사 금액 10% 할인"></textarea></label>
+      <label class="fld"><span>영업시간</span><input id="eHours" placeholder="예: 매일 11:00 ~ 21:00"></label>
+      <label class="fld"><span>전화</span><input id="ePhone" type="tel" placeholder="061-000-0000"></label>
+      <label class="fld"><span>소개 글</span><textarea id="eDesc" placeholder="회원에게 알리고 싶은 우리 업체 이야기를 적어 주세요."></textarea></label>
+      <div class="fld"><span>사진</span><div class="ephoto"><div class="pv" id="ePrev"></div><div><button type="button" class="sbtn" id="ePick">사진 고르기</button><button type="button" class="sbtn red hide" id="eDrop">사진 빼기</button></div></div><input type="file" id="eFile" accept="image/*" class="hide"></div>
+      <div class="fixed" id="eFixed"></div>
+      <div class="err" id="eErr"></div>
+      <button class="btn navy" id="eSave" type="submit">저장하고 바로 반영하기</button>
+    </form>
+  </div></div>
   <!-- 비밀번호 바꾸기 -->
   <div class="ov" id="ovPw"><div class="sheet light">
     <button class="back" data-back aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -321,14 +379,14 @@ button{cursor:pointer;border:0;background:none;padding:0}
 <script src="store.js"></script>
 <script>
 /* 범민 프렌즈 · 회원 화면  (버전·변경 이력은 store.js 맨 위 APP_VERSION / CHANGELOG) */
-const S = { me: null, partners: [], cat: '전체', city: '전체', dong: '전체', q: '', timer: null, installEv: null };
+const S = { me: null, mgr: null, myP: [], editP: null, ePhoto: undefined, eThumb: undefined, loginPw: '', partners: [], cat: '전체', city: '전체', dong: '전체', q: '', timer: null, installEv: null };
 const BACK_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
 const UA = navigator.userAgent;
 const IS_KAKAO = /KAKAOTALK/i.test(UA);
 const IS_IOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
-function show(id) { ['boot', 'login', 'pwset', 'main'].forEach(x => $('#' + x).classList.toggle('hide', x !== id)); window.scrollTo(0, 0); }
+function show(id) { ['boot', 'login', 'pwset', 'main', 'biz'].forEach(x => $('#' + x).classList.toggle('hide', x !== id)); window.scrollTo(0, 0); }
 function toast(msg) { $$('.toast').forEach(x => { x.style.display = 'none'; }); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
 function busyBtn(b, on, label) { if (on) { b.dataset.l = b.textContent; b.textContent = label || '잠시만요…'; b.disabled = true; } else { b.textContent = b.dataset.l || b.textContent; b.disabled = false; } }
 const plainName = n => String(n || '').replace(/^\(예시\)\s*/, '');
@@ -350,13 +408,20 @@ function cardHTML(me) {
 // 삭제됐거나 비밀번호가 초기화된 회원 : 서버가 '권한 없음'이라고 하면 바로 로그아웃시킨다
 async function kicked() {
   clearInterval(S.timer); $$('.ov.on').forEach(o => o.classList.remove('on')); document.body.style.overflow = '';
-  await BF.logout('member').catch(() => { }); S.me = null; show('login');
+  await BF.logout('member').catch(() => { }); S.me = S.mgr = null; show('login');
   $('#lgErr').textContent = '회원 정보가 바뀌었습니다. 다시 로그인해 주세요.';
 }
 const isDenied = e => !!e && e.code === 'permission-denied';
+// 서버에서 내 상태를 다시 읽는다. 로그아웃됐거나 화면을 새로 그렸으면 false (인터넷이 끊겼을 때만 마지막으로 확인한 상태를 그대로 씀)
+async function refresh() {
+  let se; try { se = await BF.refreshMe(); } catch (e) { if (isDenied(e)) { await kicked(); return false; } return true; }
+  const wasMember = !!S.me; S.me = se.member; S.mgr = se.mgr;
+  if (wasMember !== !!S.me) { clearInterval(S.timer); $$('.ov.on').forEach(o => o.classList.remove('on')); document.body.style.overflow = ''; enter(se); return false; }
+  $('#bizBtn').classList.toggle('hide', !S.mgr);
+  return true;
+}
 async function showCard(partner) {
-  // 인터넷이 끊겼을 때만 마지막으로 확인한 상태로 보여 줌
-  try { S.me = await BF.refreshMe(); } catch (e) { if (isDenied(e)) return kicked(); }
+  if (!(await refresh())) return;
   const me = S.me, cv = $('#cardView');
   const back = `<button class="back" data-back aria-label="닫기">${BACK_SVG}</button>`;
   if (!me.active) {
@@ -416,6 +481,7 @@ function openDetail(id) {
       <div class="m">${esc(p.category || '')}${p.city ? ' · ' + esc(p.city) : ''}${p.dong ? ' ' + esc(p.dong) : ''}</div>
       <h2>${esc(p.name)}</h2>
       <div class="benefit"><div class="eyebrow">Member Benefit</div><p>${esc(p.benefit || '혜택 내용 준비 중')}</p></div>
+      ${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ''}
       <dl class="info">
         ${p.address ? `<div class="row"><dt>주소</dt><dd>${esc(p.address)}</dd></div>` : ''}
         ${p.phone ? `<div class="row"><dt>전화</dt><dd class="num">${esc(p.phone)}</dd></div>` : ''}
@@ -440,9 +506,42 @@ function renderMe() {
   $('#meInfo').innerHTML = [['이름', me.name], ['휴대폰', BF.fmtPhone(me.phone)], ['가입일', me.joinDate ? me.joinDate.replace(/-/g, '.') : '-'], ['회원 상태', me.active ? '정회원' : '혜택 중지']]
     .map(r => `<div class="menu" style="cursor:default"><span style="color:var(--mute);font-size:15px">${r[0]}</span><span class="num">${esc(r[1])}</span></div>`).join('');
   $('#verNow').textContent = '버전 ' + APP_VERSION;
-  $('#logs').innerHTML = CHANGELOG.map((c, i) => `<details class="acc" ${i === 0 ? 'open' : ''}><summary>버전 ${c.v}${c.v === APP_VERSION ? '<em>사용 중</em>' : ''}<small>${c.d}</small></summary><ul>${c.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`).join('');
+  $('#logs').innerHTML = logsHTML();
+  $('#mBiz').classList.toggle('hide', !S.mgr);
   $('#mInstall').classList.toggle('hide', !S.installEv || STANDALONE);
   $('#iosGuide').classList.toggle('hide', !(IS_IOS && !STANDALONE));
+}
+const logsHTML = () => CHANGELOG.map((c, i) => `<details class="acc" ${i === 0 ? 'open' : ''}><summary>버전 ${c.v}${c.v === APP_VERSION ? '<em>사용 중</em>' : ''}<small>${c.d}</small></summary><ul>${c.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`).join('');
+
+/* ── 업체 담당자 : 내 업체 고치기 ── */
+function bizCards() {
+  return S.myP.length ? S.myP.map(p => `<button class="pc" data-id="${esc(p.id)}">${thumbHTML(p, 'ph')}
+      <div class="pi"><div class="m">${esc(p.category || '')}${p.dong ? ' · ' + esc(p.dong) : ''}</div><div class="n">${esc(p.name)}</div><div class="b">${esc(p.benefit || '')}</div>
+      <div class="st ${p.visible === false ? 'off' : ''}">${p.visible === false ? '회원 화면에서 숨겨진 상태' : '회원 화면에 보이는 중'} · 고치기 ›</div></div></button>`).join('')
+    : '<div class="empty"><b>맡은 업체가 없습니다</b>재단 사무실에 문의해 주세요.</div>';
+}
+async function loadBiz() {
+  try { S.myP = await BF.myPartners(S.mgr ? S.mgr.partnerIds : []); } catch (e) { toast(BF.friendly(e).message); }
+  $('#bizList').innerHTML = $('#bizList2').innerHTML = bizCards();
+}
+function renderBiz() {
+  $('#bizHello').textContent = (S.mgr.name ? S.mgr.name + ' 님, ' : '') + '반갑습니다';
+  $('#bVer').textContent = '버전 ' + APP_VERSION; $('#bLogs').innerHTML = logsHTML();
+  $('#bInstall').classList.toggle('hide', !S.installEv || STANDALONE); $('#bIos').classList.toggle('hide', !(IS_IOS && !STANDALONE));
+  $('#bizList').innerHTML = '<div class="empty">불러오는 중…</div>'; loadBiz();
+}
+function setEPrev(url) { $('#ePrev').style.backgroundImage = url ? `url('${url}')` : ''; $('#eDrop').classList.toggle('hide', !url); }
+function openEdit(id) {
+  const p = S.myP.find(x => x.id === id); if (!p) return;
+  S.editP = p; S.ePhoto = undefined; S.eThumb = undefined;
+  $('#eName').textContent = p.name; $('#eLead').textContent = p.visible === false ? '지금은 회원 화면에서 숨겨진 상태입니다. (재단 사무실에 문의)' : '저장하면 회원 화면에 바로 반영됩니다.';
+  $('#eBenefit').value = p.benefit || ''; $('#eHours').value = p.hours || ''; $('#ePhone').value = p.phone || ''; $('#eDesc').value = p.desc || '';
+  $('#eFixed').innerHTML = `<b>${esc(p.name)}</b> · ${esc(p.category || '')}<br>${esc(p.address || '주소 없음')}<br>업체 이름·종류·주소를 바꾸려면 재단 사무실에 말씀해 주세요.`;
+  $('#eErr').textContent = ''; setEPrev(p.thumb); openOv('ovEdit'); $('#ovEdit .sheet').scrollTop = 0;
+}
+async function openBiz() {
+  if (!S.myP.length) await loadBiz();
+  if (S.myP.length === 1) openEdit(S.myP[0].id); else openOv('ovBiz');
 }
 function switchView(v) {
   $('#vHome').classList.toggle('hide', v !== 'home'); $('#vMe').classList.toggle('hide', v !== 'me');
@@ -451,16 +550,20 @@ function switchView(v) {
 }
 
 /* ── 들어오기 ── */
-function enter(me) {
-  S.me = me;
-  if (me.mustChange) { $('#pwHello').textContent = me.name + ' 님, 반갑습니다'; $('#pw1').value = $('#pw2').value = ''; $('#pwErr').textContent = ''; show('pwset'); return; }
-  $('#hello').textContent = me.name + ' 님, 반갑습니다';
-  renderMini(); switchView('home'); show('main'); loadPartners();
+// se = { member: 회원 정보 또는 없음, mgr: 업체 담당자 정보 또는 없음 }
+function enter(se) {
+  S.me = se.member || null; S.mgr = se.mgr || null; S.myP = [];
+  const who = S.me || S.mgr, hello = (who.name ? who.name + ' 님, ' : '') + '반갑습니다';
+  if (who.mustChange) { $('#pwHello').textContent = hello; $('#pw1').value = $('#pw2').value = ''; $('#pwErr').textContent = ''; show('pwset'); return; }
+  if (!S.me) { renderBiz(); show('biz'); return; }                 // 업체 담당자만인 사람
+  $('#hello').textContent = hello; $('#bizBtn').classList.toggle('hide', !S.mgr);
+  renderMini(); switchView('home'); show('main'); loadPartners(); if (S.mgr) loadBiz();
 }
-function checkNewPw(a, b, me) {
+function checkNewPw(a, b) {
   if (a.length < 6) return '비밀번호는 6자 이상으로 정해 주세요.';
   if (a !== b) return '두 번 입력한 비밀번호가 서로 다릅니다.';
-  if (me.birth6 && a === me.birth6) return '처음 비밀번호(주민번호 앞 6자리)와 다르게 정해 주세요.';
+  if (S.me && S.me.birth6 && a === S.me.birth6) return '처음 비밀번호(주민번호 앞 6자리)와 다르게 정해 주세요.';
+  if (!S.me && S.loginPw && a === S.loginPw) return '처음 비밀번호와 다르게 정해 주세요.';
   return '';
 }
 
@@ -471,19 +574,19 @@ $('#loginForm').addEventListener('submit', async e => {
   if (!BF.validPhone(ph)) { err.textContent = '휴대폰 번호를 정확히 입력해 주세요.'; return; }
   if (!pw) { err.textContent = '비밀번호를 입력해 주세요.'; return; }
   busyBtn($('#lgBtn'), true, '확인하는 중…');
-  try { const me = await BF.memberLogin(ph, pw); $('#lgPw').value = ''; enter(me); } catch (x) { err.textContent = BF.friendly(x).message; }
+  try { const se = await BF.memberLogin(ph, pw); $('#lgPw').value = ''; S.loginPw = pw; enter(se); } catch (x) { err.textContent = BF.friendly(x).message; }
   busyBtn($('#lgBtn'), false);
 });
 $('#pwForm').addEventListener('submit', async e => {
   e.preventDefault(); const a = $('#pw1').value, b = $('#pw2').value, err = $('#pwErr');
-  err.textContent = checkNewPw(a, b, S.me); if (err.textContent) return;
+  err.textContent = checkNewPw(a, b); if (err.textContent) return;
   busyBtn($('#pwBtn'), true);
-  try { await BF.changePassword(null, a); S.me.mustChange = false; enter(S.me); toast('비밀번호를 바꿨습니다'); } catch (x) { err.textContent = BF.friendly(x).message; }
+  try { await BF.changePassword(null, a); (S.me || S.mgr).mustChange = false; S.loginPw = ''; enter({ member: S.me, mgr: S.mgr }); toast('비밀번호를 바꿨습니다'); } catch (x) { err.textContent = BF.friendly(x).message; }
   busyBtn($('#pwBtn'), false);
 });
 $('#cpForm').addEventListener('submit', async e => {
   e.preventDefault(); const c = $('#cp0').value, a = $('#cp1').value, b = $('#cp2').value, err = $('#cpErr');
-  err.textContent = !c ? '지금 비밀번호를 입력해 주세요.' : checkNewPw(a, b, S.me); if (err.textContent) return;
+  err.textContent = !c ? '지금 비밀번호를 입력해 주세요.' : checkNewPw(a, b); if (err.textContent) return;
   busyBtn($('#cpBtn'), true);
   try { await BF.changePassword(c, a); history.back(); toast('비밀번호를 바꿨습니다'); } catch (x) { err.textContent = BF.friendly(x).message; }
   busyBtn($('#cpBtn'), false);
@@ -496,15 +599,42 @@ $('#plist').addEventListener('click', e => { const b = e.target.closest('.pc'); 
 $('#miniCard').addEventListener('click', () => showCard(null));
 $('#tabCard').addEventListener('click', () => showCard(null));
 $$('.tab[data-v]').forEach(t => t.addEventListener('click', () => switchView(t.dataset.v)));
-$('#mPw').addEventListener('click', () => { ['cp0', 'cp1', 'cp2'].forEach(i => $('#' + i).value = ''); $('#cpErr').textContent = ''; openOv('ovPw'); });
-$('#mOut').addEventListener('click', async () => { if (!confirm('로그아웃할까요?')) return; await BF.logout('member'); S.me = null; show('login'); });
-$('#mInstall').addEventListener('click', async () => { if (!S.installEv) return; S.installEv.prompt(); await S.installEv.userChoice.catch(() => { }); S.installEv = null; renderMe(); });
+const openPw = () => { ['cp0', 'cp1', 'cp2'].forEach(i => $('#' + i).value = ''); $('#cpErr').textContent = ''; openOv('ovPw'); };
+const doLogout = async () => { if (!confirm('로그아웃할까요?')) return; await BF.logout('member'); S.me = S.mgr = null; show('login'); };
+const paintInstall = () => { if (S.me && !$('#vMe').classList.contains('hide')) renderMe(); $('#bInstall').classList.toggle('hide', !S.installEv || STANDALONE); };
+const doInstall = async () => { if (!S.installEv) return; S.installEv.prompt(); await S.installEv.userChoice.catch(() => { }); S.installEv = null; paintInstall(); };
+$('#mPw').addEventListener('click', openPw); $('#bPw').addEventListener('click', openPw);
+$('#mOut').addEventListener('click', doLogout); $('#bOut').addEventListener('click', doLogout);
+$('#mInstall').addEventListener('click', doInstall); $('#bInstall').addEventListener('click', doInstall);
+/* 업체 담당자 */
+$('#bizBtn').addEventListener('click', openBiz); $('#mBiz').addEventListener('click', openBiz);
+$('#bizList').addEventListener('click', e => { const b = e.target.closest('.pc'); if (b) openEdit(b.dataset.id); });
+$('#bizList2').addEventListener('click', e => { const b = e.target.closest('.pc'); if (b) openEdit(b.dataset.id); });
+$('#ePick').addEventListener('click', () => $('#eFile').click());
+$('#eFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const r = await BF.readPhoto(f); S.ePhoto = r.photo; S.eThumb = r.thumb; setEPrev(r.thumb); } catch (x) { toast(BF.friendly(x).message); }
+});
+$('#eDrop').addEventListener('click', () => { S.ePhoto = ''; S.eThumb = ''; setEPrev(''); });
+$('#eForm').addEventListener('submit', async e => {
+  e.preventDefault(); const p = S.editP, err = $('#eErr'); err.textContent = ''; if (!p) return;
+  const d = { benefit: $('#eBenefit').value.trim(), hours: $('#eHours').value.trim(), phone: $('#ePhone').value.trim(), desc: $('#eDesc').value.trim() };
+  if (!d.benefit) { err.textContent = '회원 혜택(할인 내용)을 적어 주세요.'; return; }
+  if (S.ePhoto !== undefined) d.thumb = S.eThumb;
+  busyBtn($('#eSave'), true, '저장하는 중…');
+  try {
+    const r = await BF.managerSave(p.id, d, S.ePhoto);
+    if (!r.changed) toast('바뀐 내용이 없습니다');
+    else { history.back(); toast('저장했습니다. 회원 화면에 바로 반영됩니다'); await loadBiz(); if (S.me) loadPartners(); }
+  } catch (x) { if (isDenied(x) && !(await refresh())) { busyBtn($('#eSave'), false); return; } err.textContent = BF.friendly(x).message; }
+  busyBtn($('#eSave'), false);
+});
 // 앱으로 돌아올 때마다 회원 상태를 다시 확인 (혜택 중지·삭제·초기화가 바로 반영되게)
 document.addEventListener('visibilitychange', async () => {
-  if (document.visibilityState !== 'visible' || !S.me || $('#main').classList.contains('hide')) return;
-  try { S.me = await BF.refreshMe(); renderMini(); } catch (e) { if (isDenied(e)) kicked(); }
+  if (document.visibilityState !== 'visible' || (!S.me && !S.mgr) || ($('#main').classList.contains('hide') && $('#biz').classList.contains('hide'))) return;
+  if (await refresh()) { if (S.me) renderMini(); }
 });
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.installEv = e; if (S.me && !$('#vMe').classList.contains('hide')) renderMe(); });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.installEv = e; paintInstall(); });
 $('#kakaoBtn').addEventListener('click', () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); });
 
 /* ── 시작 ── */
@@ -512,10 +642,10 @@ $('#kakaoBtn').addEventListener('click', () => { location.href = 'kakaotalk://we
   if (IS_KAKAO) $('#kakao').classList.remove('hide');
   if (BF.DEMO) {
     const t = document.createElement('div'); t.className = 'demo-tag'; t.textContent = '연습 모드'; document.body.appendChild(t);
-    const h = $('#lgHint'); h.classList.add('demo'); h.innerHTML = '<b>연습 모드</b> · 서버에 연결하지 않습니다.<br>연습용 회원 : <b>010-1111-2222</b> / 비밀번호 <b>800101</b>';
+    const h = $('#lgHint'); h.classList.add('demo'); h.innerHTML = '<b>연습 모드</b> · 서버에 연결하지 않습니다.<br>연습용 회원 : <b>010-1111-2222</b> / 비밀번호 <b>800101</b><br>연습용 업체 담당자 : <b>010-7777-8888</b> / 비밀번호 <b>shop12</b><br>회원이면서 담당자 : <b>010-3333-4444</b> / 비밀번호 <b>test1234</b>';
   }
   try { await BF.init('member'); } catch (e) { show('login'); $('#lgErr').textContent = '서버에 연결하지 못했습니다. 인터넷을 확인해 주세요.'; return; }
-  BF.onAuth('member', st => { if (st && st.member) enter(st.member); else show('login'); });
+  BF.onAuth('member', st => { if (st && (st.member || st.mgr)) enter(st); else show('login'); });
   BF.watchVersion(v => {
     if (BF.cmpVer(v, APP_VERSION) <= 0 || $('.upd')) return;
     const u = document.createElement('div'); u.className = 'upd'; u.innerHTML = '<span>새 버전이 나왔습니다</span><button>새로 고침</button>';

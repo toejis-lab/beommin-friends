@@ -2,8 +2,14 @@
    ▸ 버전·변경 이력, 저장(서버 또는 연습 모드)을 한곳에 둠
    ▸ 연습 모드 : 주소에 ?demo=1 이 있거나 내 컴퓨터(localhost)에서 열면 서버에 연결하지 않고
                  이 브라우저 안에만 저장함. (내 컴퓨터에서 진짜 서버로 보려면 ?live=1) */
-const APP_VERSION = '0.1.1';
+const APP_VERSION = '0.2.0';
 const CHANGELOG = [
+  { v: '0.2.0', d: '2026-12-25', items: [
+    '2단계 : 협약 업체 담당자가 자기 업체의 혜택·영업시간·전화·소개 글·사진을 직접 고침',
+    '관리 화면 : 업체 담당자 등록, 「최근 수정됨」 표시와 바뀌기 전·후 보기, 수정 이력',
+    '관리 화면 : 통계(월·업체·종류·지역·성별·연령대별, 기간 선택, 엑셀 내려받기)',
+    '업체 소개 글 칸 추가, 이용 기록에 연령대 저장'
+  ] },
   { v: '0.1.1', d: '2026-12-25', items: [
     '삭제되었거나 비밀번호가 초기화된 회원은 앱을 켜 둔 상태에서도 바로 로그아웃되게 고침',
     '앱으로 돌아올 때마다 회원 상태(혜택 중지 등)를 다시 확인'
@@ -58,11 +64,59 @@ const BF = (() => {
     gen: m.gen || 0, uid: m.uid || '', memo: m.memo || ''
   });
 
+  // 업체 담당자 (linked: 'member' = 회원 계정을 함께 씀, 'own' = 담당자만의 계정)
+  const cleanMgr = g => ({
+    phone: g.phone, name: g.name || '', partnerIds: g.partnerIds || [], linked: g.linked === 'member' ? 'member' : 'own',
+    mustChange: g.linked === 'member' ? false : g.mustChange !== false, gen: g.gen || 0, uid: g.uid || ''
+  });
+  // 연령대 : 생년월일 6자리에서 '40대' 같은 값만 뽑는다 (이용 기록에는 이 값만 남김)
+  const AGES = ['10대 이하', '20대', '30대', '40대', '50대', '60대', '70대 이상'];
+  const ageBand = b => {
+    if (!/^\d{6}$/.test(b || '')) return '';
+    const now = new Date().getFullYear(); let y = 2000 + (+b.slice(0, 2));
+    if (y > now || now - y < 14) y -= 100;
+    const a = now - y;
+    return a < 20 ? AGES[0] : a >= 70 ? AGES[6] : AGES[Math.floor(a / 10) - 1];
+  };
+  // 업체 담당자가 고칠 수 있는 칸
+  const EDIT_KEYS = { benefit: '회원 혜택', hours: '영업시간', phone: '전화', desc: '소개 글' };
+  const diffPartner = (p, d) => Object.keys(EDIT_KEYS).filter(k => (p[k] || '') !== (d[k] || '')).map(k => ({ k, label: EDIT_KEYS[k], before: p[k] || '', after: d[k] || '' }));
+  // 사진을 줄여서 큰 사진·작은 사진 두 장으로 만든다
+  const readPhoto = file => new Promise((ok, no) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    const shrink = (max, q) => {
+      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', q);
+    };
+    img.onload = () => { try { ok({ photo: shrink(1100, .72), thumb: shrink(260, .7) }); } catch (e) { no(fail('이 사진은 읽을 수 없습니다.')); } URL.revokeObjectURL(url); };
+    img.onerror = () => { URL.revokeObjectURL(url); no(fail('이 사진은 읽을 수 없습니다. 다른 사진을 골라 주세요.')); };
+    img.src = url;
+  });
+
   /* ═════════════ 연습 모드 (이 브라우저 안에만 저장) ═════════════ */
-  const DKEY = 'bf_demo_v1';
+  const DKEY = 'bf_demo_v2';
   const demoSeed = () => {
     const P = (id, name, category, city, dong, address, phone, benefit, hours) =>
-      ({ id, name, category, city, dong, address, phone, benefit, hours, visible: true, thumb: '', updatedAt: Date.now() });
+      ({ id, name, category, city, dong, address, phone, benefit, hours, desc: '', visible: true, thumb: '', mgrUid: '', unseen: false, updatedAt: Date.now() });
+    const s = demoSeed0(P);
+    // 연습용 업체 담당자 2명, 수정 이력 1건, 통계용 이용 기록
+    s.managers = {
+      '01077778888': { phone: '01077778888', name: '최사장', partnerIds: ['p1'], linked: 'own', uid: 'demoM1', gen: 0, mustChange: true, _pw: 'shop12' },
+      '01033334444': { phone: '01033334444', name: '이여수', partnerIds: ['p3'], linked: 'member', uid: 'demo2', gen: 0 }
+    };
+    s.partners.p1.mgrUid = 'demoM1'; s.partners.p3.mgrUid = 'demo2'; s.partners.p3.unseen = true;
+    s.edits = [{ id: 'e1', partnerId: 'p3', partnerName: s.partners.p3.name, at: Date.now() - 864e5, seen: false, photoChanged: false, changes: [{ k: 'benefit', label: '회원 혜택', before: '모든 음료 500원 할인', after: '모든 음료 1,000원 할인' }] }];
+    s.photosOld = {};
+    let r = 20261225; const rnd = n => (r = (r * 16807) % 2147483647) % n; const ps = Object.values(s.partners);
+    for (let i = 0; i < 140; i++) {
+      const d = new Date(); d.setDate(d.getDate() - rnd(110)); const day = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      const p = ps[rnd(ps.length) % (1 + rnd(ps.length))], n = rnd(40), member = '01090000' + String(n).padStart(3, '0');
+      s.usage[member + '_' + p.id + '_' + day.replace(/-/g, '')] = { member, partnerId: p.id, partnerName: p.name, category: p.category, city: p.city, dong: p.dong, gender: n % 2 ? '여' : '남', age: AGES[1 + n % 6], day, ym: day.slice(0, 7), at: d.getTime() };
+    }
+    return s;
+  };
+  const demoSeed0 = P => {
     return {
       members: {
         '01011112222': { phone: '01011112222', name: '김범민', gender: '남', birth6: '800101', joinDate: '2022-03-24', active: true, mustChange: true, accountReady: true, gen: 0, uid: 'demo1', _pw: '800101' },
@@ -81,32 +135,45 @@ const BF = (() => {
       photos: {}, usage: {}, meta: { maxGen: 0, appVersion: APP_VERSION }
     };
   };
-  const dLoad = () => { try { const s = JSON.parse(localStorage.getItem(DKEY)); if (s && s.members) return s; } catch (e) { } const s = demoSeed(); dSave(s); return s; };
+  const dLoad = () => { try { const s = JSON.parse(localStorage.getItem(DKEY)); if (s && s.members && s.managers) return s; } catch (e) { } const s = demoSeed(); dSave(s); return s; };
   const dSave = s => localStorage.setItem(DKEY, JSON.stringify(s));
   const wait = (v, ms) => new Promise(r => setTimeout(() => r(v), ms == null ? 120 : ms));
+  // 연습 모드의 로그인 상태 : 번호(bf_demo_member)와 계정 표시(bf_demo_uid)
+  const dSess = s => {
+    const ph = localStorage.getItem('bf_demo_member'), uid = localStorage.getItem('bf_demo_uid'); if (!ph || !uid) return null;
+    const m = s.members[ph], g = s.managers[ph];
+    const member = m && m.uid === uid ? cleanMember(m) : null, mgr = g && g.uid === uid ? cleanMgr(g) : null;
+    return member || mgr ? { member, mgr } : null;
+  };
+  const dDenied = () => { const e = fail('로그인이 풀렸습니다.'); e.code = 'permission-denied'; return e; };
+  // 회원 계정이 새로 생기면, 같은 번호의 업체 담당자도 그 계정을 쓰게 연결한다
+  const dRelink = (s, ph) => {
+    const m = s.members[ph], g = s.managers[ph]; if (!m || !g || !m.uid) return;
+    g.uid = m.uid; g.gen = m.gen; g.linked = 'member'; delete g._pw; g.partnerIds.forEach(id => { if (s.partners[id]) s.partners[id].mgrUid = m.uid; });
+  };
 
   const demo = {
     async init() { },
     onAuth(role, cb) {
       const s = dLoad();
       if (role === 'admin') { cb(sessionStorage.getItem('bf_demo_admin') ? { role: 'admin', email: sessionStorage.getItem('bf_demo_admin') } : null); return; }
-      const ph = localStorage.getItem('bf_demo_member'); const m = ph && s.members[ph];
-      cb(m ? { role: 'member', member: cleanMember(m) } : null);
+      const se = dSess(s); cb(se ? { role: 'member', ...se } : null);
     },
     async memberLogin(phone, pw) {
-      await wait(); const m = dLoad().members[digits(phone)];
-      if (!m || !m.accountReady || m._pw !== pw) throw fail('휴대폰 번호 또는 비밀번호가 맞지 않습니다.');
-      localStorage.setItem('bf_demo_member', m.phone); return cleanMember(m);
+      await wait(); const s = dLoad(), ph = digits(phone), m = s.members[ph], g = s.managers[ph];
+      const uid = m && m.accountReady && m._pw === pw ? m.uid : (g && g.linked !== 'member' && g._pw === pw ? g.uid : '');
+      if (!uid) throw fail('휴대폰 번호 또는 비밀번호가 맞지 않습니다.');
+      localStorage.setItem('bf_demo_member', ph); localStorage.setItem('bf_demo_uid', uid); return dSess(s);
     },
-    async refreshMe() { const ph = localStorage.getItem('bf_demo_member'); const m = ph && dLoad().members[ph]; if (!m) { const e = fail('로그인이 풀렸습니다.'); e.code = 'permission-denied'; throw e; } return cleanMember(m); },
+    async refreshMe() { const se = dSess(dLoad()); if (!se) throw dDenied(); return se; },
     async changePassword(curPw, newPw) {
-      await wait(); const s = dLoad(); const m = s.members[localStorage.getItem('bf_demo_member')];
-      if (!m) throw fail('로그인이 풀렸습니다.');
-      if (curPw != null && m._pw !== curPw) throw fail('지금 비밀번호가 맞지 않습니다.');
-      m._pw = newPw; m.mustChange = false; dSave(s);
+      await wait(); const s = dLoad(), se = dSess(s); if (!se) throw fail('로그인이 풀렸습니다.');
+      const ph = localStorage.getItem('bf_demo_member'), t = se.member ? s.members[ph] : s.managers[ph];
+      if (curPw != null && t._pw !== curPw) throw fail('지금 비밀번호가 맞지 않습니다.');
+      t._pw = newPw; t.mustChange = false; dSave(s);
     },
     async adminLogin(email) { await wait(); sessionStorage.setItem('bf_demo_admin', email || '연습용 관리자'); return { role: 'admin', email: email || '연습용 관리자' }; },
-    async logout(role) { if (role === 'admin') sessionStorage.removeItem('bf_demo_admin'); else localStorage.removeItem('bf_demo_member'); },
+    async logout(role) { if (role === 'admin') sessionStorage.removeItem('bf_demo_admin'); else { localStorage.removeItem('bf_demo_member'); localStorage.removeItem('bf_demo_uid'); } },
 
     async listMembers() { await wait(); return Object.values(dLoad().members).map(cleanMember); },
     async addMember(d) {
@@ -114,19 +181,25 @@ const BF = (() => {
       if (s.members[ph]) throw fail('이미 등록된 휴대폰 번호입니다.');
       const ok = /^\d{6}$/.test(d.birth6 || '');
       s.members[ph] = { ...cleanMember({ ...d, phone: ph }), active: true, mustChange: true, accountReady: ok, gen: 0, uid: ok ? 'demo' + Date.now() : '', _pw: ok ? d.birth6 : '' };
+      if (ok) dRelink(s, ph);
       dSave(s); return cleanMember(s.members[ph]);
     },
     async updateMember(phone, d) {
       const s = dLoad(); const m = s.members[phone]; if (!m) throw fail('회원을 찾지 못했습니다.');
       Object.assign(m, { name: d.name, gender: d.gender, birth6: d.birth6, joinDate: d.joinDate, memo: d.memo || '' }); dSave(s); return cleanMember(m);
     },
-    async deleteMember(phone) { const s = dLoad(); delete s.members[phone]; dSave(s); },
+    async deleteMember(phone) {
+      const s = dLoad(), m = s.members[phone], g = s.managers[phone];
+      if (m && g && g.linked === 'member') { g.linked = 'own'; g.mustChange = false; g._pw = m._pw; }     // 회원에서 빠져도 업체 담당자로는 남는다
+      delete s.members[phone]; dSave(s);
+    },
     async setActive(phone, on) { const s = dLoad(); if (s.members[phone]) { s.members[phone].active = !!on; dSave(s); } },
     async makeAccount(phone) {
       await wait(null, 60); const s = dLoad(); const m = s.members[phone];
       if (!m) throw fail('회원을 찾지 못했습니다.');
       if (!/^\d{6}$/.test(m.birth6 || '')) throw fail('생년월일 6자리가 없습니다.');
       m.gen = m.accountReady ? (m.gen || 0) + 1 : (m.gen || 0); m.accountReady = true; m.mustChange = true; m._pw = m.birth6; m.uid = 'demo' + Date.now();
+      dRelink(s, phone);
       dSave(s); return cleanMember(m);
     },
     async importMembers(rows) {
@@ -147,23 +220,90 @@ const BF = (() => {
       try { dSave(s); } catch (e) { throw fail('연습 모드 저장 공간이 가득 찼습니다. 사진을 줄여 주세요.'); }
       return s.partners[id];
     },
-    async deletePartner(id) { const s = dLoad(); delete s.partners[id]; delete s.photos[id]; dSave(s); },
+    async deletePartner(id) {
+      const s = dLoad(); delete s.partners[id]; delete s.photos[id]; delete s.photosOld[id]; s.edits = s.edits.filter(e => e.partnerId !== id);
+      Object.values(s.managers).forEach(g => { g.partnerIds = g.partnerIds.filter(x => x !== id); if (!g.partnerIds.length) delete s.managers[g.phone]; });
+      dSave(s);
+    },
+
+    /* 업체 담당자 (관리 화면) */
+    async listManagers() { return Object.values(dLoad().managers).map(cleanMgr); },
+    async setManager(partnerId, phone, name, initPw) {
+      await wait(null, 60); const s = dLoad(), p = s.partners[partnerId]; if (!p) throw fail('업체를 찾지 못했습니다.');
+      phone = digits(phone); name = (name || '').trim();
+      const cur = Object.values(s.managers).find(g => g.partnerIds.includes(partnerId));
+      if (cur && cur.phone === phone) { if (name) cur.name = name; dSave(s); return { kind: 'same' }; }
+      if (phone && !validPhone(phone)) throw fail('담당자 휴대폰 번호를 정확히 입력해 주세요.');
+      let g = phone ? s.managers[phone] : null, kind = 'none';
+      if (phone && !g) {
+        const m = s.members[phone];
+        if (m && m.accountReady) { g = { phone, name: name || m.name, partnerIds: [], linked: 'member', uid: m.uid, gen: m.gen }; kind = 'member'; }
+        else { if (!initPw || initPw.length < 6) throw fail('처음 비밀번호를 6자 이상으로 정해 주세요.'); g = { phone, name, partnerIds: [], linked: 'own', uid: 'demoM' + Date.now(), gen: 0, mustChange: true, _pw: initPw }; kind = 'new'; }
+      } else if (g) { kind = 'existing'; if (name) g.name = name; }
+      if (cur) { cur.partnerIds = cur.partnerIds.filter(x => x !== partnerId); if (!cur.partnerIds.length) delete s.managers[cur.phone]; }
+      if (g) { g.partnerIds.push(partnerId); s.managers[phone] = g; }
+      p.mgrUid = g ? g.uid : ''; dSave(s);
+      return { kind, phone, name: g ? g.name : '' };
+    },
+    async resetManager(phone, initPw) {
+      await wait(null, 60); const s = dLoad(), g = s.managers[phone]; if (!g) throw fail('담당자를 찾지 못했습니다.');
+      if (g.linked === 'member') throw fail('재단 회원이기도 한 담당자입니다. 「회원」 메뉴에서 비밀번호 초기화를 해 주세요.');
+      if (!initPw || initPw.length < 6) throw fail('처음 비밀번호를 6자 이상으로 정해 주세요.');
+      g.gen = (g.gen || 0) + 1; g.uid = 'demoM' + Date.now(); g.mustChange = true; g._pw = initPw;
+      g.partnerIds.forEach(id => { if (s.partners[id]) s.partners[id].mgrUid = g.uid; }); dSave(s);
+    },
+    /* 업체 담당자 (업체 화면) */
+    async myPartners(ids) { const s = dLoad(), uid = localStorage.getItem('bf_demo_uid'); return (ids || []).map(id => s.partners[id]).filter(p => p && p.mgrUid === uid); },
+    async managerSave(id, d, photo) {
+      await wait(); const s = dLoad(), p = s.partners[id], uid = localStorage.getItem('bf_demo_uid');
+      if (!p || p.mgrUid !== uid) throw dDenied();
+      const changes = diffPartner(p, d), photoChanged = photo !== undefined;
+      if (!changes.length && !photoChanged) return { changed: false };
+      changes.forEach(c => { p[c.k] = c.after; });
+      if (photoChanged) { s.photosOld[id] = { data: s.photos[id] || '', thumb: p.thumb || '' }; if (photo) s.photos[id] = photo; else delete s.photos[id]; p.thumb = d.thumb || ''; }
+      p.updatedAt = p.editedAt = Date.now(); p.unseen = true;
+      s.edits.push({ id: 'e' + Date.now(), partnerId: id, partnerName: p.name, at: Date.now(), seen: false, photoChanged, changes });
+      try { dSave(s); } catch (e) { throw fail('연습 모드 저장 공간이 가득 찼습니다. 사진을 줄여 주세요.'); }
+      return { changed: true, partner: p };
+    },
+    /* 수정 이력 (관리 화면) */
+    async listEdits() { return dLoad().edits.slice().sort((a, b) => b.at - a.at); },
+    async markSeen(partnerId) { const s = dLoad(); s.edits.forEach(e => { if (e.partnerId === partnerId) e.seen = true; }); if (s.partners[partnerId]) s.partners[partnerId].unseen = false; dSave(s); },
+    async getOldPhoto(id) { return dLoad().photosOld[id] || null; },
 
     async recordUsage(me, p) {
       const s = dLoad(); const id = me.phone + '_' + p.id + '_' + today().replace(/-/g, '');
-      if (!s.usage[id]) { s.usage[id] = { member: me.phone, partnerId: p.id, partnerName: p.name, category: p.category, city: p.city, dong: p.dong, gender: me.gender, day: today(), ym: today().slice(0, 7), at: Date.now() }; dSave(s); }
+      if (!s.usage[id]) { s.usage[id] = { member: me.phone, partnerId: p.id, partnerName: p.name, category: p.category, city: p.city, dong: p.dong, gender: me.gender, age: ageBand(me.birth6), day: today(), ym: today().slice(0, 7), at: Date.now() }; dSave(s); }
     },
+    async listUsage(from, to) { await wait(); return Object.values(dLoad().usage).filter(u => u.day >= from && u.day <= to); },
     async countUsage() { return Object.keys(dLoad().usage).length; },
     watchVersion() { },
     async publishVersion() { },
-    resetDemo() { localStorage.removeItem(DKEY); localStorage.removeItem('bf_demo_member'); }
+    resetDemo() { localStorage.removeItem(DKEY); localStorage.removeItem('bf_demo_member'); localStorage.removeItem('bf_demo_uid'); }
   };
 
   /* ═════════════ 진짜 서버 (Firebase) ═════════════ */
-  let app, auth, db, busy = false, mePhone = '';
+  let app, auth, db, busy = false, mePhone = '', has = { member: false, mgr: false };
   const FV = () => firebase.firestore.FieldValue;
   const emailOf = (phone, gen) => phone + '.' + gen + '@' + (CFG.memberDomain || CFG.firebase.authDomain);
   const fromDoc = s => cleanMember({ ...s.data(), phone: s.id });
+  const mgrDoc = s => cleanMgr({ ...s.data(), phone: s.id });
+  const ms = t => (t && t.toMillis ? t.toMillis() : (t || 0));
+  // 로그인한 사람이 회원인지, 업체 담당자인지(둘 다일 수도) 읽는다. 내 것이 아니면 서버가 막으므로 '없음'으로 본다.
+  async function loadSession(phone) {
+    const get = async path => { try { const s = await db.doc(path).get(); return s.exists ? s : null; } catch (e) { if (e.code === 'permission-denied') return null; throw e; } };
+    const [m, g] = await Promise.all([get('members/' + phone), get('managers/' + phone)]);
+    if (!m && !g) return null;
+    const se = { member: m ? fromDoc(m) : null, mgr: g ? mgrDoc(g) : null };
+    mePhone = phone; has = { member: !!m, mgr: !!g };
+    localStorage.setItem('bf_me', JSON.stringify({ phone, member: se.member, mgr: se.mgr }));
+    return se;
+  }
+  const denied = msg => { const e = fail(msg || '회원 정보를 찾지 못했습니다.'); e.code = 'permission-denied'; return e; };
+  async function bumpGen(gen) {
+    const meta = await db.doc('meta/public').get();
+    if (!meta.exists || (meta.data().maxGen || 0) < gen) await db.doc('meta/public').set({ maxGen: gen }, { merge: true });
+  }
 
   // 회원 계정 만들기 : 관리자 로그인을 건드리지 않도록 따로 띄운 연결에서 만든다.
   async function createAccount(phone, birth6, startGen) {
@@ -193,13 +333,13 @@ const BF = (() => {
         const m = /^(\d+)\.(\d+)@/.exec(u.email || '');
         if (!m) { await auth.signOut(); return; }
         try {
-          const s = await db.doc('members/' + m[1]).get();
-          if (!s.exists) throw { code: 'permission-denied' };
-          mePhone = m[1]; const me = fromDoc(s); localStorage.setItem('bf_me', JSON.stringify(me)); cb({ role: 'member', member: me });
+          const se = await loadSession(m[1]);
+          if (!se) throw { code: 'permission-denied' };
+          cb({ role: 'member', ...se });
         } catch (e) {
-          if (e.code === 'permission-denied') { await auth.signOut(); return; }       // 삭제됐거나 비밀번호가 초기화된 회원
+          if (e.code === 'permission-denied') { await auth.signOut(); return; }       // 삭제됐거나 비밀번호가 초기화된 사람
           let c = null; try { c = JSON.parse(localStorage.getItem('bf_me')); } catch (x) { }
-          if (c && c.phone === m[1]) { mePhone = m[1]; cb({ role: 'member', member: c, offline: true }); } else cb(null);
+          if (c && c.phone === m[1] && (c.member || c.mgr)) { mePhone = m[1]; has = { member: !!c.member, mgr: !!c.mgr }; cb({ role: 'member', member: c.member || null, mgr: c.mgr || null, offline: true }); } else cb(null);
         }
       });
     },
@@ -213,8 +353,8 @@ const BF = (() => {
         for (const g of order) {
           try {
             await auth.signInWithEmailAndPassword(emailOf(phone, g), pw);
-            const s = await db.doc('members/' + phone).get();
-            if (s.exists) { localStorage.setItem('bf_gen_' + phone, g); mePhone = phone; const me = fromDoc(s); localStorage.setItem('bf_me', JSON.stringify(me)); return me; }
+            const se = await loadSession(phone);
+            if (se) { localStorage.setItem('bf_gen_' + phone, g); return se; }
             await auth.signOut();
           } catch (e) {
             if (auth.currentUser) await auth.signOut().catch(() => { });
@@ -225,9 +365,10 @@ const BF = (() => {
       } finally { busy = false; }
     },
     async refreshMe() {
-      const s = await db.doc('members/' + mePhone).get();      // 삭제·초기화된 회원이면 여기서 'permission-denied' 오류가 난다
-      if (!s.exists) { const e = fail('회원 정보를 찾지 못했습니다.'); e.code = 'permission-denied'; throw e; }
-      const me = fromDoc(s); localStorage.setItem('bf_me', JSON.stringify(me)); return me;
+      if (!mePhone || !auth.currentUser) throw denied();
+      const se = await loadSession(mePhone);      // 삭제·초기화된 사람이면 회원도 담당자도 아니게 된다
+      if (!se) throw denied();
+      return se;
     },
     async changePassword(curPw, newPw) {
       const u = auth.currentUser; if (!u) throw fail('로그인이 풀렸습니다. 다시 로그인해 주세요.');
@@ -239,7 +380,7 @@ const BF = (() => {
         if (e.code === 'auth/requires-recent-login') throw fail('로그아웃한 뒤 다시 로그인하고 바꿔 주세요.');
         throw friendly(e);
       }
-      await db.doc('members/' + mePhone).update({ mustChange: false, pwChangedAt: FV().serverTimestamp() }).catch(() => { });
+      await db.doc((has.member ? 'members/' : 'managers/') + mePhone).update({ mustChange: false, pwChangedAt: FV().serverTimestamp() }).catch(() => { });
     },
     async adminLogin(email, pw) {
       try { const c = await auth.signInWithEmailAndPassword(email, pw); return { role: 'admin', email: c.user.email }; }
@@ -261,7 +402,13 @@ const BF = (() => {
       try { await db.doc('members/' + phone).update({ name: d.name || '', gender: d.gender || '', birth6: d.birth6 || '', joinDate: d.joinDate || '', memo: d.memo || '', updatedAt: FV().serverTimestamp() }); return fromDoc(await db.doc('members/' + phone).get()); }
       catch (e) { throw friendly(e); }
     },
-    async deleteMember(phone) { try { await db.doc('members/' + phone).delete(); } catch (e) { throw friendly(e); } },
+    async deleteMember(phone) {
+      try {
+        await db.doc('members/' + phone).delete();
+        const g = await db.doc('managers/' + phone).get();      // 회원에서 빠져도 업체 담당자로는 남는다 (같은 비밀번호 그대로)
+        if (g.exists && g.data().linked === 'member') await g.ref.update({ linked: 'own', mustChange: false });
+      } catch (e) { throw friendly(e); }
+    },
     async setActive(phone, on) { try { await db.doc('members/' + phone).update({ active: !!on, updatedAt: FV().serverTimestamp() }); } catch (e) { throw friendly(e); } },
     // 계정 만들기 = 처음 만들 때와 비밀번호 초기화 때 모두 씀 (새 계정을 만들어 회원에게 연결)
     async makeAccount(phone) {
@@ -272,8 +419,12 @@ const BF = (() => {
         if (!/^\d{6}$/.test(m.birth6)) throw fail('생년월일 6자리가 없습니다.');
         const r = await createAccount(phone, m.birth6, m.accountReady ? m.gen + 1 : m.gen);
         await ref.update({ uid: r.uid, gen: r.gen, accountReady: true, mustChange: true, updatedAt: FV().serverTimestamp() });
-        const meta = await db.doc('meta/public').get();
-        if (!meta.exists || (meta.data().maxGen || 0) < r.gen) await db.doc('meta/public').set({ maxGen: r.gen }, { merge: true });
+        await bumpGen(r.gen);
+        const g = await db.doc('managers/' + phone).get();      // 같은 번호의 업체 담당자도 새 계정을 쓰게 연결
+        if (g.exists) {
+          const b = db.batch(); b.update(g.ref, { uid: r.uid, gen: r.gen, linked: 'member', mustChange: false });
+          (g.data().partnerIds || []).forEach(id => b.update(db.doc('partners/' + id), { mgrUid: r.uid })); await b.commit();
+        }
         return fromDoc(await ref.get());
       } catch (e) { throw friendly(e); }
     },
@@ -306,12 +457,108 @@ const BF = (() => {
         return { ...d, id: ref.id };
       } catch (e) { throw friendly(e); }
     },
-    async deletePartner(id) { try { await db.doc('partners/' + id).delete(); await db.doc('partnerPhotos/' + id).delete(); } catch (e) { throw friendly(e); } },
+    async deletePartner(id) {
+      try {
+        const b = db.batch();
+        b.delete(db.doc('partners/' + id)); b.delete(db.doc('partnerPhotos/' + id)); b.delete(db.doc('partnerPhotosOld/' + id));
+        (await db.collection('partnerEdits').where('partnerId', '==', id).get()).docs.forEach(d => b.delete(d.ref));
+        (await db.collection('managers').where('partnerIds', 'array-contains', id).get()).docs.forEach(d => {
+          if ((d.data().partnerIds || []).length <= 1) b.delete(d.ref); else b.update(d.ref, { partnerIds: FV().arrayRemove(id) });
+        });
+        await b.commit();
+      } catch (e) { throw friendly(e); }
+    },
+
+    /* 업체 담당자 (관리 화면) */
+    async listManagers() { try { return (await db.collection('managers').get()).docs.map(mgrDoc); } catch (e) { throw friendly(e); } },
+    // 업체에 담당자를 정한다. 회원이면 회원 계정을, 이미 다른 업체 담당자면 그 계정을 그대로 쓰고, 처음인 번호만 새 계정을 만든다.
+    async setManager(partnerId, phone, name, initPw) {
+      phone = digits(phone); name = (name || '').trim();
+      try {
+        const all = (await db.collection('managers').get()).docs.map(mgrDoc);
+        const cur = all.find(g => g.partnerIds.includes(partnerId));
+        if (cur && cur.phone === phone) { if (name && name !== cur.name) await db.doc('managers/' + phone).update({ name }); return { kind: 'same' }; }
+        if (phone && !validPhone(phone)) throw fail('담당자 휴대폰 번호를 정확히 입력해 주세요.');
+        const g = phone ? all.find(x => x.phone === phone) : null; let mem = null, made = null;
+        if (phone && !g) {
+          const s = await db.doc('members/' + phone).get(); mem = s.exists ? fromDoc(s) : null;
+          if (!(mem && mem.accountReady && mem.uid)) {
+            mem = null; if (!initPw || initPw.length < 6) throw fail('처음 비밀번호를 6자 이상으로 정해 주세요.');
+            made = await createAccount(phone, initPw, 0);
+          }
+        }
+        const b = db.batch(); let uid = '', kind = 'none', nm = '';
+        if (cur) { if (cur.partnerIds.length <= 1) b.delete(db.doc('managers/' + cur.phone)); else b.update(db.doc('managers/' + cur.phone), { partnerIds: FV().arrayRemove(partnerId) }); }
+        if (phone) {
+          const ref = db.doc('managers/' + phone), at = FV().serverTimestamp();
+          if (g) { uid = g.uid; kind = 'existing'; nm = name || g.name; b.update(ref, name ? { partnerIds: FV().arrayUnion(partnerId), name } : { partnerIds: FV().arrayUnion(partnerId) }); }
+          else if (mem) { uid = mem.uid; kind = 'member'; nm = name || mem.name; b.set(ref, { name: nm, partnerIds: [partnerId], linked: 'member', uid, gen: mem.gen, mustChange: false, createdAt: at }); }
+          else { uid = made.uid; kind = 'new'; nm = name; b.set(ref, { name, partnerIds: [partnerId], linked: 'own', uid, gen: made.gen, mustChange: true, createdAt: at }); }
+        }
+        b.update(db.doc('partners/' + partnerId), { mgrUid: uid });
+        await b.commit();
+        if (made) await bumpGen(made.gen);
+        return { kind, phone, name: nm };
+      } catch (e) { throw friendly(e); }
+    },
+    async resetManager(phone, initPw) {
+      try {
+        const s = await db.doc('managers/' + phone).get(); if (!s.exists) throw fail('담당자를 찾지 못했습니다.');
+        const g = mgrDoc(s);
+        if (g.linked === 'member') throw fail('재단 회원이기도 한 담당자입니다. 「회원」 메뉴에서 비밀번호 초기화를 해 주세요.');
+        if (!initPw || initPw.length < 6) throw fail('처음 비밀번호를 6자 이상으로 정해 주세요.');
+        const r = await createAccount(phone, initPw, g.gen + 1);
+        const b = db.batch(); b.update(s.ref, { uid: r.uid, gen: r.gen, mustChange: true });
+        g.partnerIds.forEach(id => b.update(db.doc('partners/' + id), { mgrUid: r.uid })); await b.commit();
+        await bumpGen(r.gen);
+      } catch (e) { throw friendly(e); }
+    },
+    /* 업체 담당자 (업체 화면) */
+    async myPartners(ids) {
+      const out = [];
+      for (const id of ids || []) { try { const s = await db.doc('partners/' + id).get(); if (s.exists) out.push({ ...s.data(), id: s.id }); } catch (e) { if (e.code !== 'permission-denied') throw friendly(e); } }
+      return out;
+    },
+    // 담당자가 고치면 : 업체 정보를 바로 바꾸고, 바뀌기 전·후를 기록으로 남기고, 관리 화면에 「최근 수정됨」이 뜨게 한다
+    async managerSave(id, d, photo) {
+      try {
+        const ref = db.doc('partners/' + id), cs = await ref.get(); if (!cs.exists) throw denied('업체 정보를 찾지 못했습니다.');
+        const cur = cs.data(), changes = diffPartner(cur, d), photoChanged = photo !== undefined;
+        if (!changes.length && !photoChanged) return { changed: false };
+        const at = FV().serverTimestamp(), b = db.batch(), up = { updatedAt: at, editedAt: at, unseen: true };
+        changes.forEach(c => { up[c.k] = c.after; });
+        if (photoChanged) {
+          const old = await db.doc('partnerPhotos/' + id).get();
+          b.set(db.doc('partnerPhotosOld/' + id), { data: old.exists ? old.data().data || '' : '', thumb: cur.thumb || '', at });
+          if (photo) b.set(db.doc('partnerPhotos/' + id), { data: photo }); else b.delete(db.doc('partnerPhotos/' + id));
+          up.thumb = d.thumb || '';
+        }
+        b.update(ref, up);
+        b.set(db.collection('partnerEdits').doc(), { partnerId: id, partnerName: cur.name || '', uid: auth.currentUser.uid, at, seen: false, photoChanged, changes });
+        await b.commit();
+        return { changed: true, partner: { ...cur, ...up, id, updatedAt: Date.now(), editedAt: Date.now() } };
+      } catch (e) { if (e.code === 'permission-denied' && !e.friendly) throw denied('이 업체를 고칠 권한이 없습니다. 재단 사무실에 문의해 주세요.'); throw friendly(e); }
+    },
+    /* 수정 이력 (관리 화면) */
+    async listEdits() {
+      try { return (await db.collection('partnerEdits').orderBy('at', 'desc').limit(300).get()).docs.map(d => ({ ...d.data(), id: d.id, at: ms(d.data().at) })); } catch (e) { throw friendly(e); }
+    },
+    async markSeen(partnerId) {
+      try {
+        const b = db.batch();
+        (await db.collection('partnerEdits').where('partnerId', '==', partnerId).where('seen', '==', false).get()).docs.forEach(d => b.update(d.ref, { seen: true }));
+        b.update(db.doc('partners/' + partnerId), { unseen: false }); await b.commit();
+      } catch (e) { throw friendly(e); }
+    },
+    async getOldPhoto(id) { try { const s = await db.doc('partnerPhotosOld/' + id).get(); return s.exists ? s.data() : null; } catch (e) { return null; } },
 
     // 이용 기록 : 회원 한 명이 한 업체에서 하루 한 건만 남는다 (같은 날 다시 눌러도 늘지 않음)
     async recordUsage(me, p) {
       const id = me.phone + '_' + p.id + '_' + today().replace(/-/g, '');
-      await db.doc('usage/' + id).set({ member: me.phone, uid: auth.currentUser.uid, partnerId: p.id, partnerName: p.name || '', category: p.category || '', city: p.city || '', dong: p.dong || '', gender: me.gender || '', day: today(), ym: today().slice(0, 7), at: FV().serverTimestamp() });
+      await db.doc('usage/' + id).set({ member: me.phone, uid: auth.currentUser.uid, partnerId: p.id, partnerName: p.name || '', category: p.category || '', city: p.city || '', dong: p.dong || '', gender: me.gender || '', age: ageBand(me.birth6), day: today(), ym: today().slice(0, 7), at: FV().serverTimestamp() });
+    },
+    async listUsage(from, to) {
+      try { return (await db.collection('usage').where('day', '>=', from).where('day', '<=', to).get()).docs.map(d => d.data()); } catch (e) { throw friendly(e); }
     },
     watchVersion(cb) { try { db.doc('meta/public').onSnapshot(s => { if (s.exists && !s.metadata.hasPendingWrites && s.data().appVersion) cb(s.data().appVersion); }, () => { }); } catch (e) { } },
     async publishVersion() {
@@ -320,7 +567,7 @@ const BF = (() => {
   };
 
   const impl = DEMO ? demo : live;
-  return Object.assign({}, impl, { DEMO, CFG, CATS, CITIES, digits, fmtPhone, validPhone, today, cmpVer, friendly, fail });
+  return Object.assign({}, impl, { DEMO, CFG, CATS, CITIES, AGES, digits, fmtPhone, validPhone, today, cmpVer, friendly, fail, ageBand, readPhoto });
 })();
 
 /* 화면 공통 도구 */
