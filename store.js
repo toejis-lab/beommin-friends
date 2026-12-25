@@ -2,8 +2,13 @@
    ▸ 버전·변경 이력, 저장(서버 또는 연습 모드)을 한곳에 둠
    ▸ 연습 모드 : 주소에 ?demo=1 이 있거나 내 컴퓨터(localhost)에서 열면 서버에 연결하지 않고
                  이 브라우저 안에만 저장함. (내 컴퓨터에서 진짜 서버로 보려면 ?live=1) */
-const APP_VERSION = '0.2.1';
+const APP_VERSION = '0.3.0';
 const CHANGELOG = [
+  { v: '0.3.0', d: '2026-12-25', items: [
+    '3단계 : 행사 안내 (글·사진 5장까지·기간·장소). 로그인하지 않아도 볼 수 있고, 끝난 행사는 옅게 「종료」로 표시',
+    '관리 화면 : 「행사」 메뉴에서 올리기·고치기·숨기기·삭제',
+    '관리 화면 : 회원 명단을 엑셀과 대조 (엑셀에만 있는 사람·앱에만 있는 사람·내용이 다른 사람), 3개월이 지나면 안내'
+  ] },
   { v: '0.2.1', d: '2026-12-25', items: [
     '업체 고치기 화면 : 「뒤로」 단추가 화면을 내려도 항상 보임, 「취소」 단추 추가',
     '바뀐 내용 없이 저장을 누르면 앞 화면으로 돌아감'
@@ -82,6 +87,21 @@ const BF = (() => {
     const a = now - y;
     return a < 20 ? AGES[0] : a >= 70 ? AGES[6] : AGES[Math.floor(a / 10) - 1];
   };
+  // 행사 : 끝났는지, 상태 표시, 보여 줄 순서 (진행 중·다가오는 행사는 기간이 빠른 것부터, 끝난 행사는 그 아래에 최근 것부터)
+  const evEnded = e => (e.end || e.start || '') < today();
+  const evState = e => {
+    const t = today(); if (evEnded(e)) return { k: 'end', label: '종료' };
+    if ((e.start || '') <= t) return { k: 'live', label: '진행 중' };
+    const d = Math.round((new Date(e.start + 'T00:00:00') - new Date(t + 'T00:00:00')) / 864e5);
+    return { k: 'soon', label: 'D-' + d };
+  };
+  const sortEvents = list => [
+    ...list.filter(e => !evEnded(e)).sort((a, b) => (a.start || '').localeCompare(b.start || '') || (a.end || '').localeCompare(b.end || '')),
+    ...list.filter(evEnded).sort((a, b) => (b.end || b.start || '').localeCompare(a.end || a.start || ''))
+  ];
+  const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  const fmtDay = (d, short) => { if (!d) return ''; const x = new Date(d + 'T00:00:00'); return (short ? '' : d.slice(0, 4) + '.') + d.slice(5, 7) + '.' + d.slice(8, 10) + '(' + DOW[x.getDay()] + ')'; };
+  const fmtPeriod = (a, b) => !a ? '' : (!b || b === a) ? fmtDay(a) : fmtDay(a) + ' ~ ' + fmtDay(b, a.slice(0, 4) === b.slice(0, 4));
   // 업체 담당자가 고칠 수 있는 칸
   const EDIT_KEYS = { benefit: '회원 혜택', hours: '영업시간', phone: '전화', desc: '소개 글' };
   const diffPartner = (p, d) => Object.keys(EDIT_KEYS).filter(k => (p[k] || '') !== (d[k] || '')).map(k => ({ k, label: EDIT_KEYS[k], before: p[k] || '', after: d[k] || '' }));
@@ -99,7 +119,7 @@ const BF = (() => {
   });
 
   /* ═════════════ 연습 모드 (이 브라우저 안에만 저장) ═════════════ */
-  const DKEY = 'bf_demo_v2';
+  const DKEY = 'bf_demo_v3';
   const demoSeed = () => {
     const P = (id, name, category, city, dong, address, phone, benefit, hours) =>
       ({ id, name, category, city, dong, address, phone, benefit, hours, desc: '', visible: true, thumb: '', mgrUid: '', unseen: false, updatedAt: Date.now() });
@@ -112,6 +132,16 @@ const BF = (() => {
     s.partners.p1.mgrUid = 'demoM1'; s.partners.p3.mgrUid = 'demo2'; s.partners.p3.unseen = true;
     s.edits = [{ id: 'e1', partnerId: 'p3', partnerName: s.partners.p3.name, at: Date.now() - 864e5, seen: false, photoChanged: false, changes: [{ k: 'benefit', label: '회원 혜택', before: '모든 음료 500원 할인', after: '모든 음료 1,000원 할인' }] }];
     s.photosOld = {};
+    // 연습용 행사 4건 (진행 중 1 · 다가오는 것 2 · 끝난 것 1)
+    const dd = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+    const E = (id, title, a, b, place, body, ago) => ({ id, title, start: dd(a), end: dd(b), place, body, thumb: '', photoCount: 0, visible: true, createdAt: Date.now() - ago * 864e5, updatedAt: Date.now() });
+    s.events = {
+      ev1: E('ev1', '(예시) 여수 ECO 국제음악제', -1, 2, '여수 예울마루 대극장', '바다와 음악이 만나는 사흘.\n범민 프렌즈 회원은 전 공연 20% 할인으로 예매하실 수 있습니다.', 20),
+      ev2: E('ev2', '(예시) 하우스콘서트 · 겨울 이야기', 9, 9, '범민문화재단 1층 홀', '저녁 7시 30분에 시작합니다. 좌석이 40석이라 먼저 오시는 순서대로 앉습니다.', 3),
+      ev3: E('ev3', '(예시) 여수 와인&스피릿 페스타', 40, 42, '여수 엑스포 컨벤션센터', '국내외 와이너리 60곳이 함께합니다.', 1),
+      ev4: E('ev4', '(예시) 토크콘서트 · 음악가의 서재', -30, -30, '범민문화재단 1층 홀', '지난달에 열린 토크콘서트입니다.', 50)
+    };
+    s.eventPhotos = {};
     let r = 20261225; const rnd = n => (r = (r * 16807) % 2147483647) % n; const ps = Object.values(s.partners);
     for (let i = 0; i < 140; i++) {
       const d = new Date(); d.setDate(d.getDate() - rnd(110)); const day = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -139,7 +169,7 @@ const BF = (() => {
       photos: {}, usage: {}, meta: { maxGen: 0, appVersion: APP_VERSION }
     };
   };
-  const dLoad = () => { try { const s = JSON.parse(localStorage.getItem(DKEY)); if (s && s.members && s.managers) return s; } catch (e) { } const s = demoSeed(); dSave(s); return s; };
+  const dLoad = () => { try { const s = JSON.parse(localStorage.getItem(DKEY)); if (s && s.members && s.managers && s.events) return s; } catch (e) { } const s = demoSeed(); dSave(s); return s; };
   const dSave = s => localStorage.setItem(DKEY, JSON.stringify(s));
   const wait = (v, ms) => new Promise(r => setTimeout(() => r(v), ms == null ? 120 : ms));
   // 연습 모드의 로그인 상태 : 번호(bf_demo_member)와 계정 표시(bf_demo_uid)
@@ -274,6 +304,21 @@ const BF = (() => {
     async listEdits() { return dLoad().edits.slice().sort((a, b) => b.at - a.at); },
     async markSeen(partnerId) { const s = dLoad(); s.edits.forEach(e => { if (e.partnerId === partnerId) e.seen = true; }); if (s.partners[partnerId]) s.partners[partnerId].unseen = false; dSave(s); },
     async getOldPhoto(id) { return dLoad().photosOld[id] || null; },
+
+    /* 행사 안내 */
+    async listEvents(all) { await wait(null, 60); return Object.values(dLoad().events).filter(e => all || e.visible !== false); },
+    async getEventPhotos(id) { return dLoad().eventPhotos[id] || []; },
+    async saveEvent(d, photos) {
+      const s = dLoad(), id = d.id || 'ev' + Date.now();
+      s.events[id] = { ...(s.events[id] || { createdAt: Date.now() }), ...d, id, updatedAt: Date.now() };
+      if (photos !== undefined) { if (photos.length) s.eventPhotos[id] = photos; else delete s.eventPhotos[id]; }
+      try { dSave(s); } catch (e) { throw fail('연습 모드 저장 공간이 가득 찼습니다. 사진 수를 줄여 주세요.'); }
+      return s.events[id];
+    },
+    async deleteEvent(id) { const s = dLoad(); delete s.events[id]; delete s.eventPhotos[id]; dSave(s); },
+    /* 엑셀 대조를 마지막으로 한 날 */
+    async getCompareAt() { return dLoad().meta.compareAt || ''; },
+    async setCompareAt(day) { const s = dLoad(); s.meta.compareAt = day; dSave(s); },
 
     async recordUsage(me, p) {
       const s = dLoad(); const id = me.phone + '_' + p.id + '_' + today().replace(/-/g, '');
@@ -556,6 +601,40 @@ const BF = (() => {
     },
     async getOldPhoto(id) { try { const s = await db.doc('partnerPhotosOld/' + id).get(); return s.exists ? s.data() : null; } catch (e) { return null; } },
 
+    /* 행사 안내 : 보이는 행사는 로그인하지 않아도 읽는다. 사진은 행사 문서 아래 photos 에 한 장씩 */
+    async listEvents(all) {
+      try {
+        const q = all ? await db.collection('events').get() : await db.collection('events').where('visible', '==', true).get();
+        return q.docs.map(d => ({ ...d.data(), id: d.id, createdAt: ms(d.data().createdAt), updatedAt: ms(d.data().updatedAt) }));
+      } catch (e) { throw friendly(e); }
+    },
+    async getEventPhotos(id) {
+      try { return (await db.collection('events/' + id + '/photos').get()).docs.sort((a, b) => (+a.id) - (+b.id)).map(d => d.data().data || '').filter(Boolean); } catch (e) { return []; }
+    },
+    async saveEvent(d, photos) {
+      try {
+        const ref = d.id ? db.doc('events/' + d.id) : db.collection('events').doc();
+        const body = { ...d }; delete body.id; body.updatedAt = FV().serverTimestamp(); if (!d.id) body.createdAt = FV().serverTimestamp();
+        await ref.set(body, { merge: true });
+        if (photos !== undefined) {
+          const old = await ref.collection('photos').get(), b = db.batch();
+          old.docs.forEach(x => { if (+x.id >= photos.length) b.delete(x.ref); });
+          photos.forEach((p, i) => b.set(ref.collection('photos').doc(String(i)), { data: p }));
+          await b.commit();
+        }
+        return { ...d, id: ref.id };
+      } catch (e) { throw friendly(e); }
+    },
+    async deleteEvent(id) {
+      try {
+        const ref = db.doc('events/' + id), b = db.batch();
+        (await ref.collection('photos').get()).docs.forEach(x => b.delete(x.ref)); b.delete(ref); await b.commit();
+      } catch (e) { throw friendly(e); }
+    },
+    /* 엑셀 대조를 마지막으로 한 날 (날짜만 남긴다. 올린 엑셀은 서버에 저장하지 않는다) */
+    async getCompareAt() { try { const s = await db.doc('meta/public').get(); return (s.exists && s.data().compareAt) || ''; } catch (e) { return ''; } },
+    async setCompareAt(day) { try { await db.doc('meta/public').set({ compareAt: day }, { merge: true }); } catch (e) { throw friendly(e); } },
+
     // 이용 기록 : 회원 한 명이 한 업체에서 하루 한 건만 남는다 (같은 날 다시 눌러도 늘지 않음)
     async recordUsage(me, p) {
       const id = me.phone + '_' + p.id + '_' + today().replace(/-/g, '');
@@ -571,7 +650,7 @@ const BF = (() => {
   };
 
   const impl = DEMO ? demo : live;
-  return Object.assign({}, impl, { DEMO, CFG, CATS, CITIES, AGES, digits, fmtPhone, validPhone, today, cmpVer, friendly, fail, ageBand, readPhoto });
+  return Object.assign({}, impl, { DEMO, CFG, CATS, CITIES, AGES, digits, fmtPhone, validPhone, today, cmpVer, friendly, fail, ageBand, readPhoto, evEnded, evState, sortEvents, fmtDay, fmtPeriod });
 })();
 
 /* 화면 공통 도구 */

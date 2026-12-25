@@ -129,10 +129,33 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
 
 /* 아래 메뉴 */
-.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;display:grid;grid-template-columns:1fr 1fr 1fr;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 10px calc(var(--safe-b) + 8px);z-index:20}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 10px calc(var(--safe-b) + 8px);z-index:20}
 .tab{display:flex;flex-direction:column;align-items:center;gap:3px;height:58px;justify-content:center;font-size:13px;font-weight:500;color:var(--mute);border-radius:14px}
 .tab.on{color:var(--navy);font-weight:700}
-.tab.mid{background:var(--navy);color:#fff;font-weight:600;margin:0 6px}
+.tab.mid{background:var(--navy);color:#fff;font-weight:600;margin:0 4px}
+.tab{position:relative}
+.tab .dot{position:absolute;top:8px;left:calc(50% + 9px);width:8px;height:8px;border-radius:50%;background:#D9534F;box-shadow:0 0 0 2px #fff}
+/* 행사 안내 */
+.evlink{position:relative;z-index:1;margin-top:14px;width:100%;height:52px;border-radius:14px;border:1px solid rgba(255,255,255,.2);color:#fff;font-size:16.5px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px}
+.evlink small{color:var(--gold2);font-size:15px}
+.ec{display:flex;gap:14px;align-items:stretch;width:100%;text-align:left;background:var(--card);border-radius:var(--r);padding:12px;border:1px solid var(--line);transition:transform .08s}
+.ec:active{transform:scale(.99)}
+.ec .im{width:92px;min-height:92px;border-radius:12px;background:#E9E6DF center/cover;flex:none}
+.ec .dt{width:92px;min-height:92px;border-radius:12px;flex:none;background:linear-gradient(135deg,#12304F,#1F5488);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.ec .dt b{font-size:28px;font-weight:700}.ec .dt span{font-size:13.5px;opacity:.8}
+.ec .ei{min-width:0;flex:1;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.ec .n{font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.3}
+.ec .w{font-size:14.5px;color:var(--sub)}
+.ec.end{opacity:.55}
+.etag{display:inline-block;align-self:flex-start;font-size:12.5px;font-weight:700;border-radius:99px;padding:2px 10px;background:#EAF6F0;color:#17694A}
+.etag.soon{background:#E3EAF3;color:#1F5488}.etag.end{background:#ECE9E2;color:#6B7280}
+.evsub{margin:26px 4px 12px;font-size:15px;color:var(--sub);font-weight:600}
+.ebody{margin:20px 2px 0;font-size:17px;white-space:pre-line;line-height:1.7}
+.emore{margin-top:22px;display:flex;flex-direction:column;gap:12px}
+.emore img{width:100%;border-radius:var(--r);display:block}
+.hero.ev{height:auto;min-height:150px;background:linear-gradient(135deg,#12304F,#1F5488)}
+.hero.ev img{width:100%;display:block;position:relative}
+.hero.ev::after{display:none}
 .tab.mid svg{color:var(--gold2)}
 
 /* 겹쳐 뜨는 화면 */
@@ -242,6 +265,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
       <div class="err" id="lgErr"></div>
       <button class="btn gold" id="lgBtn" type="submit">로그인</button>
     </form>
+    <button class="evlink" id="lgEvents" type="button">행사 안내 보기 <small>›</small></button>
     <div class="hint" id="lgHint"><b>처음 오셨나요?</b><br>처음 비밀번호는 <b>주민번호 앞 6자리</b>(생년월일)입니다.<br>로그인한 뒤 나만의 비밀번호로 바꾸게 됩니다.<br><span style="opacity:.75">협약 업체 담당자는 재단에서 안내받은 비밀번호로 들어옵니다.</span></div>
     <div class="foot">BEOMMIN CULTURE FOUNDATION</div>
   </section>
@@ -287,6 +311,15 @@ button{cursor:pointer;border:0;background:none;padding:0}
       </div>
     </div>
 
+    <div id="vEvents" class="hide">
+      <header class="top">
+        <div class="eyebrow">Events</div>
+        <h2>행사 안내</h2>
+        <p>범민문화재단이 여는 행사입니다.</p>
+      </header>
+      <div class="body"><div id="evList"></div></div>
+    </div>
+
     <div id="vMe" class="hide">
       <header class="top">
         <div class="eyebrow">My Page</div>
@@ -309,6 +342,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 
     <nav class="tabs">
       <button class="tab on" data-v="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l1.2-5h13.6L20 10"/><path d="M4 10a2.7 2.7 0 005.3 0 2.7 2.7 0 005.4 0A2.7 2.7 0 0020 10"/><path d="M5.5 12.5V20h13v-7.5"/></svg>협약 업체</button>
+      <button class="tab" data-v="events" id="tabEv"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>행사</button>
       <button class="tab mid" id="tabCard"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>회원증</button>
       <button class="tab" data-v="me"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.5 20c1.2-3.6 4-5.2 7.5-5.2s6.3 1.6 7.5 5.2"/></svg>내 정보</button>
     </nav>
@@ -325,6 +359,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
       <div class="plist" id="bizList"></div>
       <div class="sec"><h3>설정</h3></div>
       <div class="panel">
+        <button class="menu" id="bEvents">행사 안내 보기 <small id="bEvNew">›</small></button>
         <button class="menu" id="bPw">비밀번호 바꾸기 <small>›</small></button>
         <button class="menu hide" id="bInstall">앱 설치하기 <small>›</small></button>
         <button class="menu red" id="bOut">로그아웃</button>
@@ -339,6 +374,13 @@ button{cursor:pointer;border:0;background:none;padding:0}
   <div class="ov" id="ovDetail"><div class="sheet" id="detail"></div></div>
   <!-- 회원증 크게 -->
   <div class="ov" id="ovCard"><div class="cv" id="cardView"></div></div>
+  <!-- 행사 목록 (로그인하지 않은 사람·업체 담당자) -->
+  <div class="ov" id="ovEvents"><div class="sheet light">
+    <button class="back" data-back aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="psheet"><h2>행사 안내</h2><p class="lead">범민문화재단이 여는 행사입니다.</p><div id="evList2"></div></div>
+  </div></div>
+  <!-- 행사 자세히 -->
+  <div class="ov" id="ovEvent"><div class="sheet" id="evDetail"></div></div>
   <!-- 내 업체 목록 (회원이면서 담당자인 사람) -->
   <div class="ov" id="ovBiz"><div class="sheet light">
     <button class="back" data-back aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -381,7 +423,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 <script src="store.js"></script>
 <script>
 /* 범민 프렌즈 · 회원 화면  (버전·변경 이력은 store.js 맨 위 APP_VERSION / CHANGELOG) */
-const S = { me: null, mgr: null, myP: [], editP: null, ePhoto: undefined, eThumb: undefined, loginPw: '', partners: [], cat: '전체', city: '전체', dong: '전체', q: '', timer: null, installEv: null };
+const S = { events: [], evLoaded: false, me: null, mgr: null, myP: [], editP: null, ePhoto: undefined, eThumb: undefined, loginPw: '', partners: [], cat: '전체', city: '전체', dong: '전체', q: '', timer: null, installEv: null };
 const BACK_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
 const UA = navigator.userAgent;
 const IS_KAKAO = /KAKAOTALK/i.test(UA);
@@ -501,6 +543,53 @@ function openDetail(id) {
   BF.getPhoto(id).then(d => { const h = $('#hero'); if (d && h) { h.style.backgroundImage = `url('${d}')`; h.textContent = ''; } });
 }
 
+/* ── 행사 안내 (로그인하지 않아도 본다) ── */
+const EV_SEEN = 'bf_ev_seen';
+const evNewCount = () => { const seen = +(localStorage.getItem(EV_SEEN) || 0); return S.events.filter(e => !BF.evEnded(e) && (e.createdAt || 0) > seen).length; };
+function paintEvDot() {
+  const nw = evNewCount(), tab = $('#tabEv'), dot = tab.querySelector('.dot');
+  if (nw && !dot) { const i = document.createElement('i'); i.className = 'dot'; tab.appendChild(i); } else if (!nw && dot) dot.remove();
+  $('#bEvNew').textContent = nw ? '새 행사 ' + nw + '건 ›' : '›'; $('#bEvNew').style.color = nw ? '#9A7B3C' : '';
+}
+const markEvSeen = () => { const mx = Math.max(0, ...S.events.map(e => e.createdAt || 0)); if (mx) localStorage.setItem(EV_SEEN, String(mx)); paintEvDot(); };
+function evCard(e) {
+  const st = BF.evState(e), d = e.start || '';
+  return `<button class="ec ${st.k === 'end' ? 'end' : ''}" data-id="${esc(e.id)}">${e.thumb ? `<div class="im" style="background-image:url('${e.thumb}')"></div>` : `<div class="dt"><span>${+d.slice(5, 7)}월</span><b>${+d.slice(8, 10)}</b></div>`}
+    <div class="ei"><span class="etag ${st.k === 'live' ? '' : st.k}">${st.label}</span><div class="n">${esc(e.title)}</div><div class="w num">${esc(BF.fmtPeriod(e.start, e.end))}</div>${e.place ? `<div class="w">${esc(e.place)}</div>` : ''}</div></button>`;
+}
+function renderEvents() {
+  const live = S.events.filter(e => !BF.evEnded(e)), past = S.events.filter(BF.evEnded);
+  const html = !S.evLoaded ? '<div class="empty">불러오는 중…</div>' : !S.events.length ? '<div class="empty"><b>아직 올라온 행사가 없습니다</b>새 행사가 정해지면 여기에 안내해 드리겠습니다.</div>'
+    : `<div class="plist">${live.length ? live.map(evCard).join('') : '<div class="empty" style="padding:30px 20px"><b>예정된 행사가 없습니다</b>새 행사가 정해지면 안내해 드리겠습니다.</div>'}</div>` + (past.length ? `<div class="evsub">끝난 행사</div><div class="plist">${past.map(evCard).join('')}</div>` : '');
+  $('#evList').innerHTML = $('#evList2').innerHTML = html;
+}
+async function loadEvents() {
+  try { S.events = BF.sortEvents(await BF.listEvents(false)); S.evLoaded = true; } catch (e) { if (!S.evLoaded) { S.events = []; S.evLoaded = true; } }
+  renderEvents(); paintEvDot();
+}
+function openEvent(id) {
+  const e = S.events.find(x => x.id === id); if (!e) return;
+  const st = BF.evState(e);
+  $('#evDetail').innerHTML = `<button class="back" data-back aria-label="뒤로">${BACK_SVG}</button>
+    <div class="hero ev" id="evHero">${e.thumb ? `<img src="${e.thumb}" alt="">` : ''}</div>
+    <div class="dbody" style="padding-bottom:calc(var(--safe-b) + 48px)">
+      <span class="etag ${st.k === 'live' ? '' : st.k}">${st.k === 'end' ? '종료된 행사' : st.label}</span>
+      <h2 style="margin-top:10px">${esc(e.title)}</h2>
+      <dl class="info" style="margin-top:0">
+        <div class="row"><dt>기간</dt><dd class="num">${esc(BF.fmtPeriod(e.start, e.end))}</dd></div>
+        ${e.place ? `<div class="row"><dt>장소</dt><dd>${esc(e.place)}</dd></div>` : ''}
+      </dl>
+      ${e.body ? `<p class="ebody">${esc(e.body)}</p>` : ''}
+      <div class="emore" id="evMore"></div>
+    </div>`;
+  $('#evDetail').scrollTop = 0; openOv('ovEvent');
+  if (e.photoCount) BF.getEventPhotos(id).then(ph => {
+    const h = $('#evHero'), m = $('#evMore'); if (!h || !ph.length || !$('#ovEvent').classList.contains('on')) return;
+    h.innerHTML = `<img src="${ph[0]}" alt="">`; m.innerHTML = ph.slice(1).map(p => `<img src="${p}" alt="" loading="lazy">`).join('');
+  });
+}
+const openEventList = () => { renderEvents(); openOv('ovEvents'); $('#ovEvents .sheet').scrollTop = 0; loadEvents().then(markEvSeen); };
+
 /* ── 내 정보 ── */
 function renderMe() {
   const me = S.me;
@@ -546,7 +635,8 @@ async function openBiz() {
   if (S.myP.length === 1) openEdit(S.myP[0].id); else openOv('ovBiz');
 }
 function switchView(v) {
-  $('#vHome').classList.toggle('hide', v !== 'home'); $('#vMe').classList.toggle('hide', v !== 'me');
+  $('#vHome').classList.toggle('hide', v !== 'home'); $('#vMe').classList.toggle('hide', v !== 'me'); $('#vEvents').classList.toggle('hide', v !== 'events');
+  if (v === 'events') { renderEvents(); loadEvents().then(markEvSeen); }
   $$('.tab[data-v]').forEach(t => t.classList.toggle('on', t.dataset.v === v));
   if (v === 'me') renderMe(); window.scrollTo(0, 0);
 }
@@ -608,6 +698,10 @@ const doInstall = async () => { if (!S.installEv) return; S.installEv.prompt(); 
 $('#mPw').addEventListener('click', openPw); $('#bPw').addEventListener('click', openPw);
 $('#mOut').addEventListener('click', doLogout); $('#bOut').addEventListener('click', doLogout);
 $('#mInstall').addEventListener('click', doInstall); $('#bInstall').addEventListener('click', doInstall);
+/* 행사 안내 */
+$('#lgEvents').addEventListener('click', openEventList); $('#bEvents').addEventListener('click', openEventList);
+$('#evList').addEventListener('click', e => { const b = e.target.closest('.ec'); if (b) openEvent(b.dataset.id); });
+$('#evList2').addEventListener('click', e => { const b = e.target.closest('.ec'); if (b) openEvent(b.dataset.id); });
 /* 업체 담당자 */
 $('#bizBtn').addEventListener('click', openBiz); $('#mBiz').addEventListener('click', openBiz);
 $('#bizList').addEventListener('click', e => { const b = e.target.closest('.pc'); if (b) openEdit(b.dataset.id); });
@@ -648,6 +742,7 @@ $('#kakaoBtn').addEventListener('click', () => { location.href = 'kakaotalk://we
   }
   try { await BF.init('member'); } catch (e) { show('login'); $('#lgErr').textContent = '서버에 연결하지 못했습니다. 인터넷을 확인해 주세요.'; return; }
   BF.onAuth('member', st => { if (st && (st.member || st.mgr)) enter(st); else show('login'); });
+  loadEvents();
   BF.watchVersion(v => {
     if (BF.cmpVer(v, APP_VERSION) <= 0 || $('.upd')) return;
     const u = document.createElement('div'); u.className = 'upd'; u.innerHTML = '<span>새 버전이 나왔습니다</span><button>새로 고침</button>';
