@@ -147,6 +147,21 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .ec .n{font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.3}
 .ec .w{font-size:14.5px;color:var(--sub)}
 .ec.end{opacity:.55}
+/* 다가오는 행사 카드 (로그인 화면·첫 화면·담당자 화면) */
+.evtop{display:flex;align-items:baseline;justify-content:space-between;margin:22px 4px 10px}
+.evtop h3{margin:0;font-size:17px;font-weight:700;letter-spacing:-.02em}
+.evtop button{font-size:14.5px;color:var(--gold-d,#9A7B3C);font-weight:600;padding:6px 2px}
+.lgev{position:relative;z-index:1;margin-top:6px}
+.lgev .evtop h3{color:#fff;font-size:15.5px;font-weight:600}
+.lgev .evtop button{color:var(--gold2)}
+.lgev .ec{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16);color:#fff;padding:10px}
+.lgev .ec .w{color:rgba(255,255,255,.72)}
+.lgev .ec .im,.lgev .ec .dt{width:72px;min-height:72px}
+.lgev .ec .dt{background:rgba(255,255,255,.12)}
+.lgev .ec .n{font-size:16.5px}
+.lgev .plist{gap:10px}
+#bizEv>.evtop:first-child h3{color:#fff}
+#bizEv>.evtop:first-child button{color:var(--gold2)}
 .etag{display:inline-block;align-self:flex-start;font-size:12.5px;font-weight:700;border-radius:99px;padding:2px 10px;background:#EAF6F0;color:#17694A}
 .etag.soon{background:#E3EAF3;color:#1F5488}.etag.end{background:#ECE9E2;color:#6B7280}
 .evsub{margin:26px 4px 12px;font-size:15px;color:var(--sub);font-weight:600}
@@ -265,6 +280,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
       <div class="err" id="lgErr"></div>
       <button class="btn gold" id="lgBtn" type="submit">로그인</button>
     </form>
+    <div class="lgev hide" id="lgEv"><div class="evtop"><h3>다가오는 행사</h3><button type="button" data-evall>행사 모두 보기 ›</button></div><div class="plist" data-evcards></div></div>
     <button class="evlink" id="lgEvents" type="button">행사 안내 보기 <small>›</small></button>
     <div class="hint" id="lgHint"><b>처음 오셨나요?</b><br>처음 비밀번호는 <b>주민번호 앞 6자리</b>(생년월일)입니다.<br>로그인한 뒤 나만의 비밀번호로 바꾸게 됩니다.<br><span style="opacity:.75">협약 업체 담당자는 재단에서 안내받은 비밀번호로 들어옵니다.</span></div>
     <div class="foot">BEOMMIN CULTURE FOUNDATION</div>
@@ -297,6 +313,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
       <div class="body">
         <button class="mcard" id="miniCard" aria-label="회원증 크게 보기"></button>
         <button class="bizbtn hide" id="bizBtn"><span>내 업체 관리</span><small>고치기 ›</small></button>
+        <div class="hide" id="homeEv"><div class="evtop"><h3>다가오는 행사</h3><button type="button" data-evall>모두 보기 ›</button></div><div class="plist" data-evcards></div></div>
         <div class="sec"><h3>협약 업체</h3><span id="pCount"></span></div>
         <div class="search">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -356,6 +373,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
       <p>우리 업체의 혜택과 정보를 직접 고칩니다. 고치면 회원에게 바로 보입니다.</p>
     </header>
     <div class="body" style="padding-bottom:calc(var(--safe-b) + 40px)">
+      <div class="hide" id="bizEv"><div class="evtop" style="margin-top:0"><h3>다가오는 행사</h3><button type="button" data-evall>모두 보기 ›</button></div><div class="plist" data-evcards></div><div class="evtop"><h3>내 업체</h3></div></div>
       <div class="plist" id="bizList"></div>
       <div class="sec"><h3>설정</h3></div>
       <div class="panel">
@@ -562,6 +580,13 @@ function renderEvents() {
   const html = !S.evLoaded ? '<div class="empty">불러오는 중…</div>' : !S.events.length ? '<div class="empty"><b>아직 올라온 행사가 없습니다</b>새 행사가 정해지면 여기에 안내해 드리겠습니다.</div>'
     : `<div class="plist">${live.length ? live.map(evCard).join('') : '<div class="empty" style="padding:30px 20px"><b>예정된 행사가 없습니다</b>새 행사가 정해지면 안내해 드리겠습니다.</div>'}</div>` + (past.length ? `<div class="evsub">끝난 행사</div><div class="plist">${past.map(evCard).join('')}</div>` : '');
   $('#evList').innerHTML = $('#evList2').innerHTML = html;
+  // 다가오는 행사 카드 : 로그인 화면은 두 건까지, 첫 화면·담당자 화면은 한 건. 예정된 행사가 없으면 감춘다
+  [['lgEv', 2], ['homeEv', 1], ['bizEv', 1]].forEach(([id, cnt]) => {
+    const box = $('#' + id); box.classList.toggle('hide', !live.length);
+    box.querySelector('[data-evcards]').innerHTML = live.slice(0, cnt).map(evCard).join('');
+    box.querySelector('[data-evall]').textContent = (id === 'lgEv' ? '행사 모두 보기' : '모두 보기') + (live.length > cnt ? ' (' + live.length + '건)' : '') + ' ›';
+  });
+  $('#lgEvents').classList.toggle('hide', live.length > 0);
 }
 async function loadEvents() {
   try { S.events = BF.sortEvents(await BF.listEvents(false)); S.evLoaded = true; } catch (e) { if (!S.evLoaded) { S.events = []; S.evLoaded = true; } }
@@ -645,6 +670,7 @@ function switchView(v) {
 // se = { member: 회원 정보 또는 없음, mgr: 업체 담당자 정보 또는 없음 }
 function enter(se) {
   S.me = se.member || null; S.mgr = se.mgr || null; S.myP = [];
+  loadEvents();
   const who = S.me || S.mgr, hello = (who.name ? who.name + ' 님, ' : '') + '반갑습니다';
   if (who.mustChange) { $('#pwHello').textContent = hello; $('#pw1').value = $('#pw2').value = ''; $('#pwErr').textContent = ''; show('pwset'); return; }
   if (!S.me) { renderBiz(); show('biz'); return; }                 // 업체 담당자만인 사람
@@ -702,6 +728,10 @@ $('#mInstall').addEventListener('click', doInstall); $('#bInstall').addEventList
 $('#lgEvents').addEventListener('click', openEventList); $('#bEvents').addEventListener('click', openEventList);
 $('#evList').addEventListener('click', e => { const b = e.target.closest('.ec'); if (b) openEvent(b.dataset.id); });
 $('#evList2').addEventListener('click', e => { const b = e.target.closest('.ec'); if (b) openEvent(b.dataset.id); });
+['lgEv', 'homeEv', 'bizEv'].forEach(id => $('#' + id).addEventListener('click', e => {
+  const b = e.target.closest('.ec'); if (b) return openEvent(b.dataset.id);
+  if (e.target.closest('[data-evall]')) { if (id === 'homeEv') switchView('events'); else openEventList(); }
+}));
 /* 업체 담당자 */
 $('#bizBtn').addEventListener('click', openBiz); $('#mBiz').addEventListener('click', openBiz);
 $('#bizList').addEventListener('click', e => { const b = e.target.closest('.pc'); if (b) openEdit(b.dataset.id); });
