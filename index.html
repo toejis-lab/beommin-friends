@@ -141,6 +141,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .sheet{width:100%;max-width:480px;background:var(--paper);overflow-y:auto;animation:up .26s cubic-bezier(.2,.8,.2,1);position:relative}
 @keyframes up{from{transform:translateY(28px);opacity:0}to{transform:none;opacity:1}}
 .back{position:absolute;left:14px;top:calc(var(--safe-t) + 14px);width:44px;height:44px;border-radius:50%;background:rgba(10,27,46,.5);color:#fff;display:flex;align-items:center;justify-content:center;z-index:3;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sheet>.back{position:sticky;top:calc(var(--safe-t) + 14px);left:auto;margin:calc(var(--safe-t) + 14px) 0 calc(-58px - var(--safe-t)) 14px;flex:none}
 .hero{height:280px;background-size:cover;background-position:center;position:relative;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.9);font-size:72px;font-weight:700}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,27,46,.25),transparent 40%,rgba(10,27,46,.35))}
 .dbody{padding:24px 20px calc(var(--safe-b) + 120px)}
@@ -356,6 +357,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
       <div class="fixed" id="eFixed"></div>
       <div class="err" id="eErr"></div>
       <button class="btn navy" id="eSave" type="submit">저장하고 바로 반영하기</button>
+      <button class="btn ghost" type="button" data-back style="margin-top:6px">취소 (저장하지 않고 나가기)</button>
     </form>
   </div></div>
   <!-- 비밀번호 바꾸기 -->
@@ -624,7 +626,7 @@ $('#eForm').addEventListener('submit', async e => {
   busyBtn($('#eSave'), true, '저장하는 중…');
   try {
     const r = await BF.managerSave(p.id, d, S.ePhoto);
-    if (!r.changed) toast('바뀐 내용이 없습니다');
+    if (!r.changed) { history.back(); toast('바뀐 내용이 없어 그대로 두었습니다'); }
     else { history.back(); toast('저장했습니다. 회원 화면에 바로 반영됩니다'); await loadBiz(); if (S.me) loadPartners(); }
   } catch (x) { if (isDenied(x) && !(await refresh())) { busyBtn($('#eSave'), false); return; } err.textContent = BF.friendly(x).message; }
   busyBtn($('#eSave'), false);
