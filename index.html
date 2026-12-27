@@ -160,8 +160,6 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .lgev .ec .dt{background:rgba(255,255,255,.12)}
 .lgev .ec .n{font-size:16.5px}
 .lgev .plist{gap:10px}
-#bizEv>.evtop:first-child h3{color:#fff}
-#bizEv>.evtop:first-child button{color:var(--gold2)}
 .etag{display:inline-block;align-self:flex-start;font-size:12.5px;font-weight:700;border-radius:99px;padding:2px 10px;background:#EAF6F0;color:#17694A}
 .etag.soon{background:#E3EAF3;color:#1F5488}.etag.end{background:#ECE9E2;color:#6B7280}
 .evsub{margin:26px 4px 12px;font-size:15px;color:var(--sub);font-weight:600}
@@ -210,6 +208,23 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .where .eyebrow{color:var(--gold2)}
 .where b{display:block;margin:8px 0 4px;font-size:21px;font-weight:700;letter-spacing:-.02em}
 .where p{margin:0;font-size:17px;color:rgba(255,255,255,.82);line-height:1.45}
+/* 할인 확인 숫자 (회원증) */
+.code{margin-top:20px;padding:16px 18px 18px;border-radius:var(--r);background:#fff;color:#0A1B2E;text-align:center}
+.code span{display:block;font-size:14.5px;color:#5B6676;font-weight:600}
+.code b{display:block;font-size:54px;font-weight:700;letter-spacing:.2em;margin:0 0 0 .2em;line-height:1.2}
+.code small{display:block;font-size:14.5px;color:#5B6676}
+.code.ok{background:#E7F6EE;color:#17694A}.code.ok b{font-size:27px;letter-spacing:0;margin:6px 0}.code.ok span,.code.ok small{color:#17694A}
+.code.err b{font-size:18px;letter-spacing:0;margin:8px 0}.code.err u{font-weight:700;color:#0A1B2E}
+/* 할인 확인 (업체 담당자) */
+.cfbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:68px;padding:0 20px;border-radius:16px;background:linear-gradient(135deg,#D4B97F,#B8975A);color:#1B1405;text-align:left;box-shadow:0 14px 28px -16px rgba(10,27,46,.7)}
+.cfbtn span{font-size:19px;font-weight:700;letter-spacing:-.02em}.cfbtn small{font-size:14px;font-weight:600;opacity:.8;text-align:right}
+.cfin{width:100%;height:84px;border-radius:16px;border:2px solid var(--line);background:#fff;text-align:center;font-size:44px;font-weight:700;letter-spacing:.3em;padding-left:.3em;margin-top:14px;color:#0A1B2E}
+.cfin:focus{outline:none;border-color:#B8975A}.cfin::placeholder{color:#D5D2CA}
+.cfres{margin-top:16px;min-height:96px;padding:20px;border-radius:var(--r);text-align:center;font-size:15.5px;color:var(--sub);line-height:1.5}
+.cfres b{display:block;font-size:20px;margin-bottom:4px}
+.cfres.ok{background:#E7F6EE;color:#17694A}.cfres.no{background:#FDECE8;color:#A33A24}
+.cfcnt{margin-top:18px;text-align:center;font-size:15.5px;color:var(--sub);font-weight:600}
+.vnone{padding:18px;color:var(--mute);font-size:15px;text-align:center;line-height:1.55}
 .say{margin-top:auto;padding-top:26px;text-align:center;font-size:15.5px;color:rgba(255,255,255,.55)}
 .stop{margin-top:10px;padding:26px 22px;border-radius:var(--r);background:rgba(255,138,112,.1);border:1px solid rgba(255,138,112,.4);text-align:center}
 .stop b{display:block;font-size:21px;margin-bottom:8px}
@@ -299,7 +314,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
       <div class="err" id="pwErr"></div>
       <button class="btn gold" id="pwBtn" type="submit">비밀번호 바꾸고 시작하기</button>
     </form>
-    <div class="hint">비밀번호를 잊으셨을 때는 재단 사무실에 말씀해 주세요. 처음 상태로 되돌려 드립니다.</div>
+    <div class="hint">비밀번호를 잊으셨을 때는 재단 사무실에 말씀해 주세요. 처음 상태로 되돌려 드립니다.<br><br><span style="opacity:.8">협약 업체에서 할인 확인을 받으면 이용한 업체와 날짜가 기록되며, 재단이 혜택 운영과 통계에 사용합니다.</span></div>
   </section>
 
   <!-- 본 화면 -->
@@ -313,6 +328,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
       <div class="body">
         <button class="mcard" id="miniCard" aria-label="회원증 크게 보기"></button>
         <button class="bizbtn hide" id="bizBtn"><span>내 업체 관리</span><small>고치기 ›</small></button>
+        <button class="bizbtn hide" id="cfBtn"><span>할인 확인하기</span><small data-cfcnt>숫자 넣기 ›</small></button>
         <div class="hide" id="homeEv"><div class="evtop"><h3>다가오는 행사</h3><button type="button" data-evall>모두 보기 ›</button></div><div class="plist" data-evcards></div></div>
         <div class="sec"><h3>협약 업체</h3><span id="pCount"></span></div>
         <div class="search">
@@ -352,6 +368,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
           <button class="menu red" id="mOut">로그아웃</button>
         </div>
         <div class="panel hide" id="iosGuide"><div class="guide"><b>아이폰 홈 화면에 넣는 방법</b><br>① 사파리 아래쪽 <b>공유 버튼</b>(네모에 화살표)을 누릅니다.<br>② <b>「홈 화면에 추가」</b>를 누릅니다.<br>③ 오른쪽 위 <b>「추가」</b>를 누릅니다.</div></div>
+        <div class="sec"><h3>이용 내역</h3><span id="vCount"></span></div>
+        <div class="panel" id="vList"></div>
         <div class="sec"><h3>앱 정보</h3><span id="verNow"></span></div>
         <div class="panel" id="logs"></div>
       </div>
@@ -373,7 +391,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
       <p>우리 업체의 혜택과 정보를 직접 고칩니다. 고치면 회원에게 바로 보입니다.</p>
     </header>
     <div class="body" style="padding-bottom:calc(var(--safe-b) + 40px)">
-      <div class="hide" id="bizEv"><div class="evtop" style="margin-top:0"><h3>다가오는 행사</h3><button type="button" data-evall>모두 보기 ›</button></div><div class="plist" data-evcards></div><div class="evtop"><h3>내 업체</h3></div></div>
+      <button class="cfbtn" id="bConfirm"><span>할인 확인하기</span><small data-cfcnt>회원증의 숫자 넣기 ›</small></button>
+      <div class="hide" id="bizEv"><div class="evtop"><h3>다가오는 행사</h3><button type="button" data-evall>모두 보기 ›</button></div><div class="plist" data-evcards></div><div class="evtop"><h3>내 업체</h3></div></div>
       <div class="plist" id="bizList"></div>
       <div class="sec"><h3>설정</h3></div>
       <div class="panel">
@@ -392,6 +411,16 @@ button{cursor:pointer;border:0;background:none;padding:0}
   <div class="ov" id="ovDetail"><div class="sheet" id="detail"></div></div>
   <!-- 회원증 크게 -->
   <div class="ov" id="ovCard"><div class="cv" id="cardView"></div></div>
+  <!-- 할인 확인 (업체 담당자) -->
+  <div class="ov" id="ovConfirm"><div class="sheet light">
+    <button class="back" data-back aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="psheet"><h2>할인 확인</h2><p class="lead" style="margin-bottom:12px">회원증에 나온 <b>확인 숫자 4자리</b>를 넣어 주세요. 넣으면 바로 확인됩니다.</p>
+      <div class="sel hide" id="cfShopWrap"><label for="cfShop">확인하는 업체</label><select id="cfShop"></select></div>
+      <input id="cfCode" class="cfin num" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" aria-label="확인 숫자 4자리">
+      <div class="cfres" id="cfRes"></div>
+      <div class="cfcnt" id="cfCnt"></div>
+    </div>
+  </div></div>
   <!-- 행사 목록 (로그인하지 않은 사람·업체 담당자) -->
   <div class="ov" id="ovEvents"><div class="sheet light">
     <button class="back" data-back aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -457,7 +486,7 @@ const sinceText = d => d ? 'MEMBER SINCE ' + d.slice(0, 7).replace('-', '.') : '
 
 /* ── 겹쳐 뜨는 화면 : 핸드폰 뒤로 가기 단추로도 닫히게 ── */
 const openOv = id => { $('#' + id).classList.add('on'); document.body.style.overflow = 'hidden'; history.pushState({ ov: id }, ''); };
-const closeTop = () => { const on = $$('.ov.on'); const el = on[on.length - 1]; if (!el) return; el.classList.remove('on'); if (el.id === 'ovCard') clearInterval(S.timer); if (!$('.ov.on')) document.body.style.overflow = ''; };
+const closeTop = () => { const on = $$('.ov.on'); const el = on[on.length - 1]; if (!el) return; el.classList.remove('on'); if (el.id === 'ovCard') { clearInterval(S.timer); stopCode(); } if (!$('.ov.on')) document.body.style.overflow = ''; };
 addEventListener('popstate', closeTop);
 document.addEventListener('click', e => { if (e.target.closest('[data-back]')) history.back(); });
 
@@ -469,7 +498,7 @@ function cardHTML(me) {
 }
 // 삭제됐거나 비밀번호가 초기화된 회원 : 서버가 '권한 없음'이라고 하면 바로 로그아웃시킨다
 async function kicked() {
-  clearInterval(S.timer); $$('.ov.on').forEach(o => o.classList.remove('on')); document.body.style.overflow = '';
+  clearInterval(S.timer); stopCode(); $$('.ov.on').forEach(o => o.classList.remove('on')); document.body.style.overflow = '';
   await BF.logout('member').catch(() => { }); S.me = S.mgr = null; show('login');
   $('#lgErr').textContent = '회원 정보가 바뀌었습니다. 다시 로그인해 주세요.';
 }
@@ -479,7 +508,7 @@ async function refresh() {
   let se; try { se = await BF.refreshMe(); } catch (e) { if (isDenied(e)) { await kicked(); return false; } return true; }
   const wasMember = !!S.me; S.me = se.member; S.mgr = se.mgr;
   if (wasMember !== !!S.me) { clearInterval(S.timer); $$('.ov.on').forEach(o => o.classList.remove('on')); document.body.style.overflow = ''; enter(se); return false; }
-  $('#bizBtn').classList.toggle('hide', !S.mgr);
+  $('#bizBtn').classList.toggle('hide', !S.mgr); $('#cfBtn').classList.toggle('hide', !S.mgr);
   return true;
 }
 async function showCard(partner) {
@@ -492,13 +521,63 @@ async function showCard(partner) {
   } else {
     cv.innerHTML = back + `<div class="mcard">${cardHTML(me)}</div>
       <div class="live"><div class="t num" id="clk"></div><div class="d num" id="clkD"></div></div>
+      <div class="code" id="codeBox"><span>확인 숫자</span><b class="num">····</b><small>숫자를 받는 중…</small></div>
       ${partner ? `<div class="where"><div class="eyebrow">Benefit</div><b>${esc(partner.name)}</b><p>${esc(partner.benefit || '')}</p></div>` : ''}
-      <div class="say">직원에게 이 화면을 보여 주세요</div>`;
-    const tick = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); const c = $('#clk'); if (!c) return; c.textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); $('#clkD').textContent = d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' · 지금 이 순간 확인된 회원증'; };
+      <div class="say">직원에게 이 화면을 보여 주고, 확인 숫자를 알려 주세요</div>`;
+    const tick = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); const c = $('#clk'); if (!c) return; c.textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); $('#clkD').textContent = d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' · 지금 이 순간 확인된 회원증'; paintCode(); };
     clearInterval(S.timer); tick(); S.timer = setInterval(tick, 1000);
     if (partner) BF.recordUsage(me, partner).catch(() => { });
   }
   openOv('ovCard'); renderMini();
+  if (me.active) startCode();
+}
+/* 확인 숫자 : 회원증을 열 때마다 새로 받고(10분), 업체가 확인하면 「확인 완료」로 바뀐다 */
+function stopCode() { if (S.codeUnsub) { S.codeUnsub(); S.codeUnsub = null; } S.code = null; }
+async function startCode() {
+  stopCode(); const box = $('#codeBox'); if (!box) return;
+  box.className = 'code'; box.innerHTML = '<span>확인 숫자</span><b class="num">····</b><small>숫자를 받는 중…</small>';
+  try {
+    const r = await BF.issueCode(S.me); if (!$('#ovCard').classList.contains('on') || !$('#codeBox')) return;
+    S.code = r; paintCode();
+    S.codeUnsub = BF.watchCode(r.code, c => {
+      if (!c || !c.used || !S.code || S.code.code !== r.code) return;
+      S.code.done = c.partnerName || ''; paintCode(); if (S.codeUnsub) { S.codeUnsub(); S.codeUnsub = null; }
+    });
+  } catch (e) {
+    const b2 = $('#codeBox'); if (!b2) return;
+    b2.className = 'code err'; b2.innerHTML = '<span>확인 숫자</span><b>숫자를 받지 못했습니다</b><small>인터넷 연결을 확인하고 <u data-recode>다시 받기</u>를 눌러 주세요</small>';
+  }
+}
+function paintCode() {
+  const box = $('#codeBox'), c = S.code; if (!box || !c) return;
+  if (c.done != null) { if (!box.classList.contains('ok')) { box.className = 'code ok'; box.innerHTML = `<span>할인 확인</span><b>✓ 확인 완료</b><small>${esc(c.done)}</small>`; } return; }
+  const left = Math.max(0, Math.ceil((c.exp - Date.now()) / 1000));
+  if (!left) { startCode(); return; }                 // 10분이 지나면 새 숫자로 바꾼다
+  box.className = 'code'; box.innerHTML = `<span>확인 숫자</span><b class="num">${c.code}</b><small>업체 직원에게 알려 주세요 · ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} 남음</small>`;
+}
+/* 업체 담당자 : 할인 확인 */
+async function loadCfCount() { try { S.cfCount = await BF.mgrVisitCount(BF.today().slice(0, 7)); } catch (e) { S.cfCount = S.cfCount || {}; } paintCfCount(); }
+function paintCfCount() {
+  const cnt = Object.values(S.cfCount || {}).reduce((a, b) => a + b, 0), t = '이번 달 할인 확인 ' + cnt + '건';
+  $('#cfCnt').textContent = t; $$('[data-cfcnt]').forEach(el => { el.textContent = t + ' ›'; });
+}
+async function openConfirm() {
+  if (!S.myP.length) await loadBiz();
+  if (!S.myP.length) { toast('맡은 업체가 없습니다. 재단 사무실에 문의해 주세요.'); return; }
+  $('#cfShop').innerHTML = S.myP.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(''); $('#cfShopWrap').classList.toggle('hide', S.myP.length < 2);
+  $('#cfCode').value = ''; $('#cfRes').className = 'cfres'; $('#cfRes').innerHTML = '회원이 회원증을 열면<br>화면 가운데에 숫자 4자리가 나옵니다.';
+  openOv('ovConfirm'); $('#ovConfirm .sheet').scrollTop = 0; loadCfCount(); setTimeout(() => $('#cfCode').focus(), 300);
+}
+async function doConfirm() {
+  const el = $('#cfCode'); el.value = el.value.replace(/\D/g, '').slice(0, 4); if (el.value.length < 4 || S.cfBusy) return;
+  const p = S.myP.find(x => x.id === $('#cfShop').value) || S.myP[0], res = $('#cfRes'), code = el.value;
+  S.cfBusy = true; el.disabled = true; res.className = 'cfres'; res.textContent = '확인하는 중…';
+  try {
+    const r = await BF.confirmCode(code, p);
+    res.className = 'cfres ok'; res.innerHTML = `<b>✓ ${esc(r.name)} 회원 확인되었습니다</b>${r.already ? '오늘 이미 확인한 회원입니다. (하루 1건으로 셉니다)' : esc(p.name) + ' · 1건 기록했습니다'}`;
+    loadCfCount();
+  } catch (x) { res.className = 'cfres no'; res.innerHTML = `<b>확인하지 못했습니다</b>${esc(BF.friendly(x).message)}`; }
+  S.cfBusy = false; el.disabled = false; el.value = ''; el.focus();
 }
 
 /* ── 첫 화면 ── */
@@ -622,10 +701,19 @@ function renderMe() {
   $('#meInfo').innerHTML = [['이름', me.name], ['휴대폰', BF.fmtPhone(me.phone)], ['가입일', me.joinDate ? me.joinDate.replace(/-/g, '.') : '-'], ['회원 상태', me.active ? '정회원' : '혜택 중지']]
     .map(r => `<div class="menu" style="cursor:default"><span style="color:var(--mute);font-size:15px">${r[0]}</span><span class="num">${esc(r[1])}</span></div>`).join('');
   $('#verNow').textContent = '버전 ' + APP_VERSION;
-  $('#logs').innerHTML = logsHTML();
+  $('#logs').innerHTML = logsHTML(); loadMyVisits();
   $('#mBiz').classList.toggle('hide', !S.mgr);
   $('#mInstall').classList.toggle('hide', !S.installEv || STANDALONE);
   $('#iosGuide').classList.toggle('hide', !(IS_IOS && !STANDALONE));
+}
+async function loadMyVisits() {
+  const box = $('#vList'); if (!box.innerHTML) box.innerHTML = '<div class="vnone">불러오는 중…</div>';
+  let vs; try { vs = await BF.myVisits(); } catch (e) { box.innerHTML = '<div class="vnone">이용 내역을 불러오지 못했습니다.</div>'; return; }
+  vs.sort((a, b) => b.day.localeCompare(a.day) || (b.at || 0) - (a.at || 0));
+  const y = BF.today().slice(0, 4);
+  $('#vCount').textContent = '올해 ' + vs.filter(v => v.day.slice(0, 4) === y).length + '번';
+  box.innerHTML = vs.length ? vs.slice(0, 20).map(v => `<div class="menu" style="cursor:default"><span>${esc(v.partnerName)}</span><span class="num" style="color:var(--mute);font-size:15px">${v.day.replace(/-/g, '.')}</span></div>`).join('') + (vs.length > 20 ? '<div class="vnone">최근 20건까지 보여 드립니다.</div>' : '')
+    : '<div class="vnone">아직 할인 확인을 받은 기록이 없습니다.<br>협약 업체에서 회원증의 확인 숫자를 알려 주시면 여기에 남습니다.</div>';
 }
 const logsHTML = () => CHANGELOG.map((c, i) => `<details class="acc" ${i === 0 ? 'open' : ''}><summary>버전 ${c.v}${c.v === APP_VERSION ? '<em>사용 중</em>' : ''}<small>${c.d}</small></summary><ul>${c.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`).join('');
 
@@ -673,8 +761,9 @@ function enter(se) {
   loadEvents();
   const who = S.me || S.mgr, hello = (who.name ? who.name + ' 님, ' : '') + '반갑습니다';
   if (who.mustChange) { $('#pwHello').textContent = hello; $('#pw1').value = $('#pw2').value = ''; $('#pwErr').textContent = ''; show('pwset'); return; }
+  if (S.mgr) loadCfCount();
   if (!S.me) { renderBiz(); show('biz'); return; }                 // 업체 담당자만인 사람
-  $('#hello').textContent = hello; $('#bizBtn').classList.toggle('hide', !S.mgr);
+  $('#hello').textContent = hello; $('#bizBtn').classList.toggle('hide', !S.mgr); $('#cfBtn').classList.toggle('hide', !S.mgr);
   renderMini(); switchView('home'); show('main'); loadPartners(); if (S.mgr) loadBiz();
 }
 function checkNewPw(a, b) {
@@ -724,6 +813,10 @@ const doInstall = async () => { if (!S.installEv) return; S.installEv.prompt(); 
 $('#mPw').addEventListener('click', openPw); $('#bPw').addEventListener('click', openPw);
 $('#mOut').addEventListener('click', doLogout); $('#bOut').addEventListener('click', doLogout);
 $('#mInstall').addEventListener('click', doInstall); $('#bInstall').addEventListener('click', doInstall);
+/* 할인 확인 */
+$('#bConfirm').addEventListener('click', openConfirm); $('#cfBtn').addEventListener('click', openConfirm);
+$('#cfCode').addEventListener('input', doConfirm);
+$('#cardView').addEventListener('click', e => { if (e.target.closest('[data-recode]')) startCode(); });
 /* 행사 안내 */
 $('#lgEvents').addEventListener('click', openEventList); $('#bEvents').addEventListener('click', openEventList);
 $('#evList').addEventListener('click', e => { const b = e.target.closest('.ec'); if (b) openEvent(b.dataset.id); });

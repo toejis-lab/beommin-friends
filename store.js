@@ -2,8 +2,14 @@
    ▸ 버전·변경 이력, 저장(서버 또는 연습 모드)을 한곳에 둠
    ▸ 연습 모드 : 주소에 ?demo=1 이 있거나 내 컴퓨터(localhost)에서 열면 서버에 연결하지 않고
                  이 브라우저 안에만 저장함. (내 컴퓨터에서 진짜 서버로 보려면 ?live=1) */
-const APP_VERSION = '0.3.1';
+const APP_VERSION = '0.4.0';
 const CHANGELOG = [
+  { v: '0.4.0', d: '2026-12-27', items: [
+    '할인 확인 : 회원증에 4자리 확인 숫자가 나오고, 업체 담당자가 그 숫자를 넣으면 이용 1건으로 기록',
+    '업체 담당자 화면 : 「할인 확인하기」와 이번 달 확인 건수',
+    '회원 화면 「내 정보」 : 올해 이용 횟수와 이용한 업체·날짜',
+    '관리 화면 통계 : 업체가 확인한 할인을 업체별·회원별 순위로 보기'
+  ] },
   { v: '0.3.1', d: '2026-12-25', items: [
     '다가오는 행사를 로그인 화면, 회원 첫 화면, 업체 담당자 화면에서 바로 보이게 함'
   ] },
@@ -73,8 +79,15 @@ const BF = (() => {
   const cleanMember = m => ({
     phone: m.phone, name: m.name || '', gender: m.gender || '', birth6: m.birth6 || '', joinDate: m.joinDate || '',
     active: m.active !== false, mustChange: m.mustChange !== false, accountReady: !!m.accountReady,
-    gen: m.gen || 0, uid: m.uid || '', memo: m.memo || ''
+    gen: m.gen || 0, uid: m.uid || '', oldUids: m.oldUids || [], memo: m.memo || ''
   });
+  // 할인 확인 : 회원증에 뜨는 4자리 숫자(10분) · 업체에 보여 줄 가운데를 가린 이름
+  const CODE_MS = 10 * 60 * 1000;
+  const newCode = () => String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+  const maskName = n => { n = String(n || '').trim(); return n.length <= 1 ? n : n.length === 2 ? n[0] + '○' : n[0] + '○'.repeat(n.length - 2) + n[n.length - 1]; };
+  const ymdNow = () => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() }; };
+  const visitId = (muid, pid, t) => muid + '_' + pid + '_' + (t.y * 10000 + t.m * 100 + t.d);
+  const CODE_MSG = { none: '맞는 숫자가 없습니다. 회원증의 숫자를 다시 확인해 주세요.', old: '시간이 지난 숫자입니다. 회원증을 다시 열어 새 숫자를 받아 주세요.', used: '이미 확인에 쓴 숫자입니다. 회원증을 다시 열어 새 숫자를 받아 주세요.', self: '본인 회원증은 본인 업체에서 확인할 수 없습니다.' };
 
   // 업체 담당자 (linked: 'member' = 회원 계정을 함께 씀, 'own' = 담당자만의 계정)
   const cleanMgr = g => ({
@@ -235,6 +248,7 @@ const BF = (() => {
       await wait(null, 60); const s = dLoad(); const m = s.members[phone];
       if (!m) throw fail('회원을 찾지 못했습니다.');
       if (!/^\d{6}$/.test(m.birth6 || '')) throw fail('생년월일 6자리가 없습니다.');
+      if (m.uid) m.oldUids = [...(m.oldUids || []), m.uid];      // 초기화 전 계정으로 남긴 이용 기록도 이 회원 것으로 세기 위해
       m.gen = m.accountReady ? (m.gen || 0) + 1 : (m.gen || 0); m.accountReady = true; m.mustChange = true; m._pw = m.birth6; m.uid = 'demo' + Date.now();
       dRelink(s, phone);
       dSave(s); return cleanMember(m);
@@ -322,6 +336,30 @@ const BF = (() => {
     /* 엑셀 대조를 마지막으로 한 날 */
     async getCompareAt() { return dLoad().meta.compareAt || ''; },
     async setCompareAt(day) { const s = dLoad(); s.meta.compareAt = day; dSave(s); },
+
+    /* 할인 확인 */
+    async issueCode(me) {
+      const s = dLoad(), uid = localStorage.getItem('bf_demo_uid'), m = s.members[me.phone]; s.codes = s.codes || {};
+      if (!m || m.uid !== uid || !m.active) throw dDenied();
+      Object.keys(s.codes).forEach(k => { if (s.codes[k].uid === uid || s.codes[k].exp < Date.now()) delete s.codes[k]; });
+      let code; do { code = newCode(); } while (s.codes[code]);
+      s.codes[code] = { uid, name: maskName(m.name), gender: m.gender || '', age: ageBand(m.birth6), exp: Date.now() + CODE_MS, used: false };
+      dSave(s); return { code, exp: s.codes[code].exp };
+    },
+    watchCode(code, cb) { const t = setInterval(() => cb((dLoad().codes || {})[code] || null), 1000); return () => clearInterval(t); },
+    async confirmCode(code, p) {
+      await wait(); const s = dLoad(), uid = localStorage.getItem('bf_demo_uid'), sp = s.partners[p.id]; s.codes = s.codes || {}; s.visits = s.visits || {};
+      if (!uid || !sp || sp.mgrUid !== uid) throw fail('이 업체의 담당자가 아닙니다.');
+      const c = s.codes[code];
+      if (!c) throw fail(CODE_MSG.none); if (c.exp < Date.now()) throw fail(CODE_MSG.old); if (c.used) throw fail(CODE_MSG.used); if (c.uid === uid) throw fail(CODE_MSG.self);
+      const t = ymdNow(), id = visitId(c.uid, p.id, t), already = !!s.visits[id];
+      if (!already) s.visits[id] = { muid: c.uid, partnerId: p.id, partnerName: sp.name, category: sp.category || '', city: sp.city || '', dong: sp.dong || '', gender: c.gender, age: c.age, code, by: uid, y: t.y, m: t.m, d: t.d, day: today(), ym: today().slice(0, 7), at: Date.now() };
+      Object.assign(c, { used: true, partnerId: p.id, partnerName: sp.name, usedAt: Date.now() }); dSave(s);
+      return { name: c.name, already };
+    },
+    async myVisits() { const uid = localStorage.getItem('bf_demo_uid'); return Object.values(dLoad().visits || {}).filter(v => v.muid === uid); },
+    async mgrVisitCount(ym) { const uid = localStorage.getItem('bf_demo_uid'), o = {}; Object.values(dLoad().visits || {}).forEach(v => { if (v.by === uid && v.ym === ym) o[v.partnerId] = (o[v.partnerId] || 0) + 1; }); return o; },
+    async listVisits(from, to) { await wait(); return Object.values(dLoad().visits || {}).filter(v => v.day >= from && v.day <= to); },
 
     async recordUsage(me, p) {
       const s = dLoad(); const id = me.phone + '_' + p.id + '_' + today().replace(/-/g, '');
@@ -470,7 +508,9 @@ const BF = (() => {
         const m = fromDoc(s);
         if (!/^\d{6}$/.test(m.birth6)) throw fail('생년월일 6자리가 없습니다.');
         const r = await createAccount(phone, m.birth6, m.accountReady ? m.gen + 1 : m.gen);
-        await ref.update({ uid: r.uid, gen: r.gen, accountReady: true, mustChange: true, updatedAt: FV().serverTimestamp() });
+        const up = { uid: r.uid, gen: r.gen, accountReady: true, mustChange: true, updatedAt: FV().serverTimestamp() };
+        if (m.uid) up.oldUids = FV().arrayUnion(m.uid);      // 초기화 전 계정으로 남긴 이용 기록도 이 회원 것으로 세기 위해
+        await ref.update(up);
         await bumpGen(r.gen);
         const g = await db.doc('managers/' + phone).get();      // 같은 번호의 업체 담당자도 새 계정을 쓰게 연결
         if (g.exists) {
@@ -637,6 +677,56 @@ const BF = (() => {
     /* 엑셀 대조를 마지막으로 한 날 (날짜만 남긴다. 올린 엑셀은 서버에 저장하지 않는다) */
     async getCompareAt() { try { const s = await db.doc('meta/public').get(); return (s.exists && s.data().compareAt) || ''; } catch (e) { return ''; } },
     async setCompareAt(day) { try { await db.doc('meta/public').set({ compareAt: day }, { merge: true }); } catch (e) { throw friendly(e); } },
+
+    /* 할인 확인
+       codes/{4자리}   : 회원증을 열 때 회원이 만든다 (가린 이름·성별·연령대·끝나는 시각). 전화번호는 넣지 않는다
+       codeOwners/{uid}: 그 숫자의 주인이 혜택이 켜진 회원임을 서버가 확인하는 데 쓴다 (본인과 관리자만 읽음)
+       visits/{회원_업체_날짜} : 업체 담당자가 숫자를 넣어 확인하면 남는다. 같은 회원·같은 업체는 하루 1건 */
+    async issueCode(me) {
+      const uid = auth.currentUser && auth.currentUser.uid; if (!uid || !mePhone) throw denied('로그인이 풀렸습니다.');
+      const own = db.doc('codeOwners/' + uid);
+      try { const o = await own.get(); if (o.exists && o.data().code) await db.doc('codes/' + o.data().code).delete(); } catch (e) { }
+      let last;
+      for (let i = 0; i < 6; i++) {            // 다른 회원이 쓰고 있는 숫자와 겹치면 서버가 막으므로 다른 숫자로 다시 해 본다
+        const code = newCode(), exp = Date.now() + CODE_MS, b = db.batch();
+        b.set(own, { member: mePhone, code, at: FV().serverTimestamp() });
+        b.set(db.doc('codes/' + code), { uid, name: maskName(me.name), gender: me.gender || '', age: ageBand(me.birth6), exp, used: false });
+        try { await b.commit(); return { code, exp }; } catch (e) { last = e; if (e.code !== 'permission-denied') break; }
+      }
+      throw friendly(last);
+    },
+    watchCode(code, cb) { return db.doc('codes/' + code).onSnapshot(s => cb(s.exists ? s.data() : null), () => { }); },
+    async confirmCode(code, p) {
+      const uid = auth.currentUser && auth.currentUser.uid; if (!uid) throw fail('로그인이 풀렸습니다. 다시 로그인해 주세요.');
+      try {
+        const cref = db.doc('codes/' + code), cs = await cref.get();
+        if (!cs.exists) throw fail(CODE_MSG.none);
+        const c = cs.data();
+        if (c.exp < Date.now()) throw fail(CODE_MSG.old); if (c.used) throw fail(CODE_MSG.used); if (c.uid === uid) throw fail(CODE_MSG.self);
+        const t = ymdNow(), vref = db.doc('visits/' + visitId(c.uid, p.id, t)), claim = { used: true, partnerId: p.id, partnerName: p.name || '', usedAt: FV().serverTimestamp() };
+        let already = false;
+        try { already = (await vref.get()).exists; } catch (e) { if (e.code === 'permission-denied') already = true; else throw e; }
+        if (already) await cref.update(claim);
+        else {
+          const b = db.batch();
+          b.set(vref, { muid: c.uid, partnerId: p.id, partnerName: p.name || '', category: p.category || '', city: p.city || '', dong: p.dong || '', gender: c.gender || '', age: c.age || '', code, by: uid, y: t.y, m: t.m, d: t.d, day: today(), ym: today().slice(0, 7), at: FV().serverTimestamp() });
+          b.update(cref, claim); await b.commit();
+        }
+        return { name: c.name || '', already };
+      } catch (e) { throw friendly(e); }
+    },
+    async myVisits() {
+      const uid = auth.currentUser && auth.currentUser.uid; if (!uid) return [];
+      return (await db.collection('visits').where('muid', '==', uid).get()).docs.map(d => ({ ...d.data(), at: ms(d.data().at) }));
+    },
+    async mgrVisitCount(ym) {
+      const uid = auth.currentUser && auth.currentUser.uid, o = {}; if (!uid) return o;
+      (await db.collection('visits').where('by', '==', uid).where('ym', '==', ym).get()).docs.forEach(d => { const k = d.data().partnerId; o[k] = (o[k] || 0) + 1; });
+      return o;
+    },
+    async listVisits(from, to) {
+      try { return (await db.collection('visits').where('day', '>=', from).where('day', '<=', to).get()).docs.map(d => ({ ...d.data(), at: ms(d.data().at) })); } catch (e) { throw friendly(e); }
+    },
 
     // 이용 기록 : 회원 한 명이 한 업체에서 하루 한 건만 남는다 (같은 날 다시 눌러도 늘지 않음)
     async recordUsage(me, p) {

@@ -167,6 +167,8 @@ tr.past td:not(.stick){opacity:.55}
 .cmp .do{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap;font-size:14px;color:var(--sub)}
 .cmp input[type=checkbox]{width:17px;height:17px;vertical-align:middle}
 .cmp td .was{color:var(--mute);text-decoration:line-through;margin-right:6px}
+.sth{margin:6px 0 12px;font-size:18px}
+.sth small{display:block;margin-top:3px;font-weight:400;color:var(--sub);font-size:13.5px;line-height:1.5}
 .hint2{font-size:13.5px;color:var(--mute);margin:-12px 0 16px}
 .toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:90;background:rgba(21,32,43,.95);color:#fff;border-radius:12px;padding:12px 20px;font-size:15px;max-width:90%}
 .demo-tag{position:fixed;right:14px;top:12px;z-index:95;font-size:12px;font-weight:700;background:var(--gold);color:#1A1407;border-radius:99px;padding:4px 10px;pointer-events:none}
@@ -229,10 +231,14 @@ tr.past td:not(.stick){opacity:.55}
     </section>
     <!-- 통계 -->
     <section id="tStats" class="hide">
-      <div class="head"><div><h2>통계</h2><p>회원이 「회원증 보여주기」를 누른 기록을 모은 것입니다. 개인이 드러나지 않게 합계로만 보여 줍니다.</p></div>
+      <div class="head"><div><h2>통계</h2><p>업체가 확인한 할인 기록과, 회원이 회원증을 연 기록을 모은 것입니다.</p></div>
         <div class="acts"><button class="btn line" id="sXls">엑셀로 내려받기</button></div></div>
       <div class="bar"><select id="sP"><option value="this">이번 달</option><option value="last">지난달</option><option value="m3">최근 3개월</option><option value="year">올해</option><option value="custom">기간 직접 정하기</option></select>
         <input type="date" id="sFrom"><span style="color:var(--mute)">~</span><input type="date" id="sTo"><span id="sMsg" style="color:var(--sub);font-size:14.5px"></span></div>
+      <h3 class="sth">업체가 확인한 할인<small>회원증의 확인 숫자를 업체 담당자가 넣어 확인한 기록입니다. 같은 회원이 같은 업체에서 하루에 여러 번 확인해도 1건으로 셉니다.</small></h3>
+      <div class="stats" id="vSum"></div>
+      <div class="grid2" id="vGrid"></div>
+      <h3 class="sth" style="margin-top:34px">회원증을 연 기록 (참고)<small>회원이 업체 화면에서 「회원증 보여주기」를 누른 횟수입니다. 실제로 할인받은 횟수와 다를 수 있고, 개인이 드러나지 않게 합계로만 보여 줍니다.</small></h3>
       <div class="stats" id="sSum"></div>
       <div class="grid2" id="sGrid"></div>
     </section>
@@ -341,7 +347,7 @@ tr.past td:not(.stick){opacity:.55}
 <script src="store.js"></script>
 <script>
 /* 범민 프렌즈 · 관리 화면  (버전·변경 이력은 store.js 맨 위 APP_VERSION / CHANGELOG) */
-const A = { events: [], editV: null, vPhotos: [], vDirty: false, cRows: null, cName: '', compareAt: '', managers: [], edits: [], usage: [], histP: null, sRange: null, members: [], partners: [], editM: null, editP: null, photo: undefined, thumb: undefined, xRows: [], working: false };
+const A = { visits: [], events: [], editV: null, vPhotos: [], vDirty: false, cRows: null, cName: '', compareAt: '', managers: [], edits: [], usage: [], histP: null, sRange: null, members: [], partners: [], editM: null, editP: null, photo: undefined, thumb: undefined, xRows: [], working: false };
 
 const toast = m => { $$('.toast').forEach(x => { x.style.display = 'none'; }); const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2800); };
 const openM = id => $('#' + id).classList.add('on');
@@ -890,7 +896,33 @@ function statTables(us) {
     ['연령대별', inOrder(tally(us, u => u.age), BF.AGES)]
   ];
 }
+// 업체가 확인한 할인 : 회원은 계정 표시(uid)로 남으므로, 회원 명단과 맞춰 이름을 찾는다 (초기화 전 계정도 같은 회원으로 센다)
+function visitWho() {
+  const map = {}; A.members.forEach(m => [m.uid, ...(m.oldUids || [])].forEach(u => { if (u) map[u] = m.name + ' (' + m.phone.slice(-4) + ')'; }));
+  return v => map[v.muid] || '삭제된 회원';
+}
+function visitTables(vs) {
+  const who = visitWho();
+  return [
+    ['업체별', byCount(tally(vs, v => v.partnerName))],
+    ['회원별', byCount(tally(vs, who))],
+    ['월별', Object.entries(tally(vs, v => v.ym)).sort((a, b) => a[0].localeCompare(b[0])).map(e => [e[0].replace('-', '년 ') + '월', e[1]])],
+    ['종류별', inOrder(tally(vs, v => v.category), BF.CATS)],
+    ['성별', inOrder(tally(vs, v => v.gender), ['남', '여'])],
+    ['연령대별', inOrder(tally(vs, v => v.age), BF.AGES)]
+  ];
+}
+const blockHTML = (title, rows, limit) => {
+  const max = Math.max(1, ...rows.map(r => r[1])), top = limit ? rows.slice(0, limit) : rows;
+  return `<div class="blk"><h4>${title}${limit && rows.length > limit ? ` <span style="font-weight:400;color:var(--mute);font-size:13.5px">많은 순 ${limit}${title === '회원별' ? '명' : '곳'} (전체는 엑셀에)</span>` : ''}</h4>${top.length ? top.map(r => `<div class="hb"><span title="${esc(r[0])}">${esc(r[0])}</span><div class="tr"><i style="width:${Math.round(r[1] / max * 100)}%"></i></div><b>${r[1].toLocaleString()}</b></div>`).join('') : '<div class="none">기록이 없습니다.</div>'}</div>`;
+};
+function renderVisits() {
+  const vs = A.visits;
+  $('#vSum').innerHTML = [['확인한 횟수', vs.length], ['이용한 회원 수', new Set(vs.map(v => v.muid)).size], ['확인해 준 업체 수', new Set(vs.map(v => v.partnerId)).size]].map(x => `<div class="stat"><span>${x[0]}</span><b class="num">${x[1].toLocaleString()}</b></div>`).join('');
+  $('#vGrid').innerHTML = visitTables(vs).map(([title, rows]) => blockHTML(title, rows, title === '업체별' || title === '회원별' ? 15 : 0)).join('');
+}
 function renderStats() {
+  renderVisits();
   const us = A.usage, [from, to] = A.sRange || ['', ''];
   const members = new Set(us.map(u => u.member)).size, shops = new Set(us.map(u => u.partnerId)).size;
   $('#sSum').innerHTML = [['이용 횟수', us.length], ['이용한 회원 수', members], ['이용된 업체 수', shops]].map(s => `<div class="stat"><span>${s[0]}</span><b class="num">${s[1].toLocaleString()}</b></div>`).join('');
@@ -906,17 +938,19 @@ async function loadStats() {
   if (!from || !to || from > to) { $('#sMsg').textContent = '시작 날짜와 끝 날짜를 확인해 주세요.'; return; }
   A.sRange = [from, to]; $('#sMsg').textContent = '불러오는 중…';
   try { A.usage = await BF.listUsage(from, to); } catch (e) { A.usage = []; toast(BF.friendly(e).message); }
+  try { A.visits = await BF.listVisits(from, to); if (!A.members.length) A.members = await BF.listMembers(); } catch (e) { A.visits = []; toast(BF.friendly(e).message); }
   renderStats();
 }
 $('#sP').addEventListener('change', loadStats); $('#sFrom').addEventListener('change', loadStats); $('#sTo').addEventListener('change', loadStats);
 $('#sXls').addEventListener('click', async () => {
-  if (!A.sRange) return; const us = A.usage, [from, to] = A.sRange;
+  if (!A.sRange) return; const us = A.usage, vs = A.visits, [from, to] = A.sRange;
   try {
     await loadXLSX(); const wb = XLSX.utils.book_new();
-    const sum = [['범민 프렌즈 이용 통계'], ['기간', from + ' ~ ' + to], ['이용 횟수', us.length], ['이용한 회원 수', new Set(us.map(u => u.member)).size], ['이용된 업체 수', new Set(us.map(u => u.partnerId)).size], [], ['회원 한 명이 한 업체에서 하루에 여러 번 눌러도 1건으로 셉니다.']];
+    const sum = [['범민 프렌즈 이용 통계'], ['기간', from + ' ~ ' + to], [], ['[업체가 확인한 할인]'], ['확인한 횟수', vs.length], ['이용한 회원 수', new Set(vs.map(v => v.muid)).size], ['확인해 준 업체 수', new Set(vs.map(v => v.partnerId)).size], ['같은 회원이 같은 업체에서 하루에 여러 번 확인해도 1건으로 셉니다.'], [], ['[회원증을 연 기록 (참고)]'], ['이용 횟수', us.length], ['이용한 회원 수', new Set(us.map(u => u.member)).size], ['이용된 업체 수', new Set(us.map(u => u.partnerId)).size], [], ['회원 한 명이 한 업체에서 하루에 여러 번 눌러도 1건으로 셉니다.']];
     const add = (name, rows, w) => { const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = w.map(x => ({ wch: x })); XLSX.utils.book_append_sheet(wb, ws, name); };
-    add('요약', sum, [18, 26]);
-    statTables(us).forEach(([title, rows]) => add(title, [[title.replace('별', ''), '이용 횟수'], ...rows], [28, 12]));
+    add('요약', sum, [24, 26]);
+    visitTables(vs).forEach(([title, rows]) => add('확인 ' + title, [[title.replace('별', ''), '확인한 횟수'], ...rows], [28, 12]));
+    statTables(us).forEach(([title, rows]) => add('연 기록 ' + title, [[title.replace('별', ''), '이용 횟수'], ...rows], [28, 12]));
     XLSX.writeFile(wb, `범민프렌즈_통계_${from}_${to}.xlsx`);
   } catch (x) { toast(BF.friendly(x).message); }
 });
