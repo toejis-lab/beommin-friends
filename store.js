@@ -2,8 +2,11 @@
    ▸ 버전·변경 이력, 저장(서버 또는 연습 모드)을 한곳에 둠
    ▸ 연습 모드 : 주소에 ?demo=1 이 있거나 내 컴퓨터(localhost)에서 열면 서버에 연결하지 않고
                  이 브라우저 안에만 저장함. (내 컴퓨터에서 진짜 서버로 보려면 ?live=1) */
-const APP_VERSION = '0.4.5';
+const APP_VERSION = '0.4.6';
 const CHANGELOG = [
+  { v: '0.4.6', d: '2026-12-28', items: [
+    '관리 화면 : 관리자 본인의 로그인 비밀번호를 바꿀 수 있음 (메뉴의 「비밀번호 바꾸기」 — 지금 비밀번호 확인 뒤 새 비밀번호 두 번 입력)'
+  ] },
   { v: '0.4.5', d: '2026-12-28', items: [
     '관리 화면 회원 목록 : 길게 스크롤하지 않도록 페이지로 나눠 보기 (목록 아래 「이전 · 1 · 2 · 3 · 다음」)',
     '한 페이지에 20명·50명·100명씩 고르기 — 처음 값은 핸드폰 20명, 컴퓨터 50명이고 고른 값은 그 기기에 기억됨'
@@ -241,6 +244,7 @@ const BF = (() => {
       if (curPw != null && t._pw !== curPw) throw fail('지금 비밀번호가 맞지 않습니다.');
       t._pw = newPw; t.mustChange = false; dSave(s);
     },
+    async adminChangePassword(curPw, newPw) { await wait(); if (!sessionStorage.getItem('bf_demo_admin')) throw fail('로그인이 풀렸습니다. 다시 로그인해 주세요.'); },   // 연습 모드 : 실제로 바뀌지 않음
     async adminLogin(email) { await wait(); sessionStorage.setItem('bf_demo_admin', email || '연습용 관리자'); return { role: 'admin', email: email || '연습용 관리자' }; },
     async logout(role) { if (role === 'admin') sessionStorage.removeItem('bf_demo_admin'); else { localStorage.removeItem('bf_demo_member'); localStorage.removeItem('bf_demo_uid'); } },
 
@@ -490,6 +494,19 @@ const BF = (() => {
         throw friendly(e);
       }
       await db.doc((has.member ? 'members/' : 'managers/') + mePhone).update({ mustChange: false, pwChangedAt: FV().serverTimestamp() }).catch(() => { });
+    },
+    async adminChangePassword(curPw, newPw) {      // 관리자 본인 비밀번호 : 지금 비밀번호를 다시 확인한 뒤 바꾼다
+      const u = auth.currentUser; if (!u || !u.email) throw fail('로그인이 풀렸습니다. 다시 로그인해 주세요.');
+      try {
+        await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, curPw));
+        await u.updatePassword(newPw);
+      } catch (e) {
+        if (/wrong-password|invalid-credential|invalid-login/.test(e.code || '')) throw fail('지금 비밀번호가 맞지 않습니다.');
+        if (e.code === 'auth/weak-password') throw fail('새 비밀번호가 너무 쉽습니다. 더 길게 정해 주세요.');
+        if (e.code === 'auth/too-many-requests') throw fail('여러 번 틀려서 잠시 막혔습니다. 조금 뒤에 다시 해 주세요.');
+        if (e.code === 'auth/requires-recent-login') throw fail('로그아웃한 뒤 다시 로그인하고 바꿔 주세요.');
+        throw friendly(e);
+      }
     },
     async adminLogin(email, pw) {
       try { const c = await auth.signInWithEmailAndPassword(email, pw); return { role: 'admin', email: c.user.email }; }
